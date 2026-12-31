@@ -1,0 +1,23 @@
+; LIBC2: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+atoi.obj
+bcopy.obj
+bzero.obj
+ctype.obj
+memchr.obj
+memcpy.obj
+memmove.obj
+memset.obj
+putchar.obj
+rand.obj
+strcat.obj
+strcmp.obj
+strcpy.obj
+strlen.obj
+strncmp.obj
+strncpy.obj
+todigit.obj
+printf.obj
+prnt.obj
+sprintf.obj
+puts.obj
+setjmp.obj

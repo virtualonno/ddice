@@ -1,0 +1,41 @@
+; MOVIE1.EXE-MOVIE4.EXE: Sony's STR player plays the opening and attract movies, then chains to
+; MAIN.EXE or to a demo. The four executables are this one program; MOVIEn is built with
+; MOVIE_NO=n-1.
+	org	$80090000
+
+text	group
+bss	group	bss
+	section	.rdata,text
+	section	.text,text
+	section	.ctors,text
+	section	.dtors,text
+	section	.data,text
+	section	.sdata,text
+	section	.sbss,bss
+	section	.bss,bss
+
+	include	"movie.obj"
+	include	"../shared/2mbyte.obj"
+	include	"../shared/patch.obj"
+
+	inclib	"../lib/api/LIBAPI.LIB"
+	inclib	"../lib/c2/LIBC2.LIB"
+	inclib	"../lib/card/LIBCARD.LIB"
+	inclib	"../lib/press/LIBPRESS.LIB"
+	inclib	"../lib/gpu/LIBGPU.LIB"
+	inclib	"../lib/libgs/LIBGS.LIB"
+	inclib	"../lib/gte/LIBGTE.LIB"
+	inclib	"../lib/cd/LIBCD.LIB"
+	inclib	"../lib/etc/LIBETC.LIB"
+	inclib	"LIBMATH.LIB"
+	inclib	"../lib/snd/LIBSND.LIB"
+	inclib	"../lib/spu/LIBSPU.LIB"
+	inclib	"../lib/libsn/LIBSN.LIB"
+	inclib	"LIBCOMB.LIB"
+	inclib	"../lib/libtap/LIBTAP.LIB"
+	inclib	"LIBMCRD.LIB"
+	inclib	"../lib/libds/LIBDS.LIB"
+	inclib	"LIBSIO.LIB"
+	inclib	"LIBGUN.LIB"
+
+	regs	pc=__SN_ENTRY_POINT

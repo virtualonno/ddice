@@ -1,0 +1,29 @@
+# How each part of the tree is compiled and assembled: the compiler and its options, the assembler,
+# whether the assembler follows each divide by a variable with its zero and overflow checks (without
+# them it is given -0), and whether it is given -P. A part is the programs' own code, a library (every
+# module its member list names) or one module of a library, which then departs from its library.
+part	compiler	options	assembler	divide checks	-P
+programs	CC1PSX.EXE cygnus-2.7.2-970404 SN32.3.7.0004	-O3 -G8	ASPSX.EXE 2.67	yes	yes
+library LIBSN	CC1PSX.EXE 2.6.0	-O2 -G0	ASPSX.EXE 2.21	yes	yes
+library LIBAPI	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBC2	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBCARD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBCD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBCOMB	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBDS	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBETC	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBGTE	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBMATH	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBMCRD	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBPRESS	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBSIO	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBGPU	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBSPU	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBGS	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBSND	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+library LIBGUN	newsos-cc-2.11-ecoff-v1 (unreleased)	-O2 -G0	-	yes	yes
+library LIBTAP	newsos-cc-2.11-ecoff-v1 (unreleased)	-O2 -G0	-	yes	yes
+module LIBCD:SYS	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fno-builtin -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+module LIBCD:ISO9660	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+module LIBCD:BIOS	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes
+module LIBCD:TOC	gcc-2.7.2-sony-lib-4x (unreleased)	-O2 -G0 -fsigned-char -mmips-as -mhard-float	unix-mips-as-reorder (unreleased)	yes	yes

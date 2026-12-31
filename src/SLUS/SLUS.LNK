@@ -1,0 +1,43 @@
+; Boot: show logos and preload shared data, then chain to MOVIE1.EXE or MAIN\LANGS.EXE.
+; PSYLINK command file in the form CCPSX writes; each `include NAME.obj`
+; is built from the C source of the same name, and 2MBYTE.OBJ and the libraries come from the SDK.
+	org	$80090000
+
+text	group
+bss	group	bss
+	section	.rdata,text
+	section	.text,text
+	section	.ctors,text
+	section	.dtors,text
+	section	.data,text
+	section	.sdata,text
+	section	.sbss,bss
+	section	.bss,bss
+
+	include	"main.obj"
+	include	"../shared/cd.obj"
+	include	"../shared/tim.obj"
+	include	"../shared/2mbyte.obj"
+	include	"../shared/patch.obj"
+
+	inclib	"../lib/api/LIBAPI.LIB"
+	inclib	"../lib/c2/LIBC2.LIB"
+	inclib	"../lib/card/LIBCARD.LIB"
+	inclib	"../lib/press/LIBPRESS.LIB"
+	inclib	"../lib/gpu/LIBGPU.LIB"
+	inclib	"../lib/libgs/LIBGS.LIB"
+	inclib	"../lib/gte/LIBGTE.LIB"
+	inclib	"../lib/cd/LIBCD.LIB"
+	inclib	"../lib/etc/LIBETC.LIB"
+	inclib	"LIBMATH.LIB"
+	inclib	"../lib/snd/LIBSND.LIB"
+	inclib	"../lib/spu/LIBSPU.LIB"
+	inclib	"../lib/libsn/LIBSN.LIB"
+	inclib	"LIBCOMB.LIB"
+	inclib	"../lib/libtap/LIBTAP.LIB"
+	inclib	"LIBMCRD.LIB"
+	inclib	"../lib/libds/LIBDS.LIB"
+	inclib	"LIBSIO.LIB"
+	inclib	"LIBGUN.LIB"
+
+	regs	pc=__SN_ENTRY_POINT

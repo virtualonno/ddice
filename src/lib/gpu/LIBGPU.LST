@@ -1,0 +1,6 @@
+; LIBGPU: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+ext.obj
+krom2tim.obj
+prim.obj
+sys.obj
+ktrans.obj

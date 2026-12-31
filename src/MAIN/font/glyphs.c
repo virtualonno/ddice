@@ -1,0 +1,10 @@
+#include "dd/game_state.h"
+#include "dd/state.h"
+#include "dd/player.h"
+#include "dd/font.h"
+#include "dd/effects.h"
+#include "dd/menus.h"
+#include "dd/sound.h"
+#define EXTENDED_GLYPHS 0
+#include "../fragments/glyph_draw.inc"
+#include "../fragments/gallery_unlock.inc"

@@ -1,0 +1,136 @@
+; DEMO1-4.EXE: XI and US attract sequences in original object order.
+; No original code bytes, stubs or padding are included in consumer sources.
+; LIBSN startup is pulled by main's __main reference, not 2MBYTE.OBJ.
+	org	$80090000
+
+text	group
+bss	group	bss
+	section	.rdata,text
+	section	.text,text
+	section	.ctors,text
+	section	.dtors,text
+	section	.data,text
+	section	.sdata,text
+	section	.sbss,bss
+	section	.bss,bss
+
+; Game source fragments, ordered by their first original text contribution.
+	include	"system.obj"
+	include	"main.obj"
+	include	"../shared/patch.obj"
+	include	"player/player_depth_render.obj"
+; MAIN now groups these routines in board.c, which differs in this snapshot.
+	include	"board/ai_pursuit.obj"
+	include	"hud/banner.obj"
+	include	"../MAIN/menu/menu_setup.obj"
+; Older camera rendering uses the three-argument rotation helper.
+	include	"menu/menu_camera.obj"
+	include	"menu/menu_zoom.obj"
+	include	"menu/menu_transitions.obj"
+	include	"../MAIN/menu/menu_labels.obj"
+; Older CD snapshot: volume state and disc/file paths differ from MAIN.
+	include	"cd.obj"
+	include	"board/grid_motion.obj"
+	include	"../MAIN/menu/game_setup.obj"
+	include	"../MAIN/fx/ordering_table.obj"
+	include	"dice/dice_cleanup.obj"
+	include	"dice/dice_models.obj"
+	include	"dice/dice_queries.obj"
+	include	"hud/sprite_setup.obj"
+; Older popup fragment retained locally after MAIN gained later display routines.
+	include	"hud/popup_draw.obj"
+	include	"../MAIN/player/player_alerts.obj"
+	include	"hud/notice_draw.obj"
+	include	"hud/hud_projection.obj"
+; Attract-mode exit to the title or next movie.
+	include	"menu/game_mode_dispatch.obj"
+; Older attract-mode gameplay loop at the same object boundary.
+	include	"menu/result_grades.obj"
+; Older font unit: digit helpers have a different definition order.
+	include	"hud/font_draw.obj"
+; Older achievement display loop differs from MAIN.
+	include	"hud/glyphs.obj"
+	include	"../MAIN/hud/status_panels.obj"
+	include	"dice/falling_die.obj"
+; Older display snapshot; later MAIN initialization and text routines differ.
+	include	"hud/display.obj"
+	include	"hud/display_help.obj"
+	include	"../MAIN/board/preset_one_limits.obj"
+	include	"../MAIN/board/preset_two_limits.obj"
+	include	"../MAIN/board/preset_three_limits.obj"
+	include	"player/player_flags.obj"
+	include	"player/player_queries.obj"
+	include	"player/player_lifecycle.obj"
+	include	"menu/mode_transition.obj"
+	include	"menu/menu_restart.obj"
+	include	"menu/mode_select.obj"
+	include	"../MAIN/dice/model_parse.obj"
+	include	"../MAIN/dice/model_mime.obj"
+	include	"../MAIN/dice/model_restore.obj"
+	include	"player/player_bounds.obj"
+	include	"player/player_animation.obj"
+	include	"menu/mode_results.obj"
+	include	"menu/puzzle_result.obj"
+	include	"player/input_history.obj"
+; Pause controls call the input-history unit rather than inline its edge test.
+	include	"player/pad_status.obj"
+; Older die layout: local popup spawn unit.
+	include	"hud/popup_spawn.obj"
+	include	"../MAIN/score/score_popups.obj"
+	include	"../MAIN/score/score_flash.obj"
+	include	"../MAIN/score/score_pending.obj"
+	include	"hud/mesh_packets.obj"
+	include	"../MAIN/fx/effect_packets.obj"
+	include	"board/board_walls.obj"
+	include	"hud/effect_setup.obj"
+	include	"board/stage_preview.obj"
+	include	"../MAIN/puzzle/progress_flags.obj"
+	include	"menu/progress_records.obj"
+	include	"board/die_relocate.obj"
+	include	"board/die_state.obj"
+	include	"board/die_math.obj"
+	include	"board/die_roll.obj"
+	include	"board/die_try_push.obj"
+	include	"board/die_push.obj"
+	include	"board/die_control.obj"
+	include	"attract/replay_state.obj"
+	include	"attract/replay_events.obj"
+; Shared multiplayer recordings and the selected solo capture.
+	include	"attract/recording.obj"
+	include	"menu/practice_settings.obj"
+	include	"../MAIN/dice/dice_setup.obj"
+; Older die renderer decodes packed face values instead of MAIN's fields.
+	include	"dice/dice_draw.obj"
+	include	"hud/sound_effects.obj"
+	include	"../MAIN/puzzle/puzzle_stages.obj"
+	include	"menu/game_type_labels.obj"
+	include	"menu/resource_menu.obj"
+	include	"player/player_join.obj"
+	include	"board/stage_select.obj"
+	include	"../shared/tim.obj"
+	include	"../MAIN/resource/resource_camera.obj"
+; Older debug controls use different projection and roll buttons.
+	include	"menu/resource_camera_debug.obj"
+
+; Standard SDK search order; SNMAIN stays in the SDK pull run.
+	inclib	"../lib/api/LIBAPI.LIB"
+	inclib	"../lib/c2/LIBC2.LIB"
+	inclib	"../lib/card/LIBCARD.LIB"
+	inclib	"../lib/press/LIBPRESS.LIB"
+	inclib	"../lib/gpu/LIBGPU.LIB"
+	inclib	"../lib/libgs/LIBGS.LIB"
+	inclib	"../lib/gte/LIBGTE.LIB"
+	inclib	"../lib/cd/LIBCD.LIB"
+	inclib	"../lib/etc/LIBETC.LIB"
+	inclib	"LIBMATH.LIB"
+	inclib	"../lib/snd/LIBSND.LIB"
+	inclib	"../lib/spu/LIBSPU.LIB"
+	inclib	"../lib/libsn/LIBSN.LIB"
+	inclib	"LIBCOMB.LIB"
+	inclib	"../lib/libtap/LIBTAP.LIB"
+	inclib	"LIBMCRD.LIB"
+	inclib	"../lib/libds/LIBDS.LIB"
+	inclib	"LIBSIO.LIB"
+	inclib	"LIBGUN.LIB"
+
+	regs	pc=__SN_ENTRY_POINT

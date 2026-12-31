@@ -1,0 +1,15 @@
+# The period tools this tree is built with, each by its file name in the kit, the version string it
+# carries, its size in bytes, its SHA-256 and the kit release this tree declares for it. A row with
+# kit 'not shipped' records a Sony Unix library tool that Sony never released in any PsyQ kit.
+tool	version	size	sha256	kit	used as
+CPPPSX.EXE	cygnus-2.7.2-970404 SN32.3.7.0004	115200	2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d	psyq-4.1	preprocessor of every C unit
+CC1PSX.EXE	cygnus-2.7.2-970404 SN32.3.7.0004	1430016	17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49	psyq-4.1	compiler of the programs
+ASPSX.EXE	2.67	89088	44103a7e64432095d0795e434232aa8deabeade393063f56e00ce0d329382df7	psyq-4.1	assembler of the programs
+CC1PSX.EXE	2.6.0	1981074	6587ed37f9f8795f8e47601d3a71167e93c832959f2f314e08d11c53be04661e	psyq-3.5-dos	compiler of the library LIBSN
+ASPSX.EXE	2.21	60665	b52bf3d40a516333e679f18e9297883158e3015e8d97ac501e108b049617ce41	psyq-3.3-dos	assembler of the library LIBSN
+gcc-2.7.2-sony-lib-4x	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBAPI; compiler of the library LIBC2; compiler of the library LIBCARD; compiler of the library LIBCD; compiler of the library LIBCOMB; compiler of the library LIBDS; compiler of the library LIBETC; compiler of the library LIBGTE; compiler of the library LIBMATH; compiler of the library LIBMCRD; compiler of the library LIBPRESS; compiler of the library LIBSIO; compiler of the library LIBGPU; compiler of the library LIBSPU; compiler of the library LIBGS; compiler of the library LIBSND; compiler of the module LIBCD:SYS; compiler of the module LIBCD:ISO9660; compiler of the module LIBCD:BIOS; compiler of the module LIBCD:TOC
+unix-mips-as-reorder	unreleased (Sony Unix)	-	-	not shipped	assembler of the library LIBAPI; assembler of the library LIBC2; assembler of the library LIBCARD; assembler of the library LIBCD; assembler of the library LIBCOMB; assembler of the library LIBDS; assembler of the library LIBETC; assembler of the library LIBGTE; assembler of the library LIBMATH; assembler of the library LIBMCRD; assembler of the library LIBPRESS; assembler of the library LIBSIO; assembler of the library LIBGPU; assembler of the library LIBSPU; assembler of the library LIBGS; assembler of the library LIBSND; assembler of the module LIBCD:SYS; assembler of the module LIBCD:ISO9660; assembler of the module LIBCD:BIOS; assembler of the module LIBCD:TOC
+newsos-cc-2.11-ecoff-v1	unreleased (Sony Unix)	-	-	not shipped	compiler of the library LIBGUN; compiler of the library LIBTAP
+ASMPSX.EXE	2.42	132608	48dbf425831d4c7d7086e12ce6ab92c92770ebbea4d2939e0d0f8e8b2abfd74f	psyq-4.1	assembler of the hand-written assembly
+DMPSX.EXE	3.03	63801	d651d94d7a346d8e723436ce3264a5d3c29f52eb0874e8e4927811c38e8936a9	psyq-4.1	rewrites the placeholder words of the GTE macros into coprocessor instructions, in each object of a unit using them
+PSYLINK.EXE	2.73	73728	0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b	psyq-4.3	linker
