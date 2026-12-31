@@ -7,6 +7,7 @@
 #include <libspu.h>
 #include <libsnd.h>
 #include "psyq/psx_hw.h"
+#include "psyq/snd_autovol.h"
 
 /* VAB table limits. */
 #define VAB_TONES_PER_PROG      16
@@ -127,12 +128,8 @@ extern unsigned short _svm_orev2;
 extern SpuVmVoice _svm_voice[SPU_VOICE_COUNT];
 extern long _svm_envx_ptr;
 extern unsigned long _svm_envx_hist[SVM_ENVX_HIST_MAX];
-extern void (*_autovol)(int);
 extern void (*_autopan)(int);
 extern long _snd_vmask;
-
-extern void SeAutoVol(short vc, short start_vol, short end_vol, short delta_time);
-extern void SetAutoVol(int vc);
 
 extern void _SsVmInit(char max_voice);
 extern void _SsVmDamperOff(void);

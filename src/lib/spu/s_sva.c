@@ -21,7 +21,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
             unsigned int rate;
             unsigned int mode;
             unsigned int adsr_word;
-            volatile unsigned short *voice_reg;
+            unsigned char *voice_base;
 
             if (all || (mask & SPU_VOICE_PITCH)) {
                 _spu_RXX[reg + SPU_VREG_PITCH] = arg->pitch;
@@ -136,11 +136,12 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
                         mode = 0x80;
                     }
                 }
-                voice_reg = &_spu_RXX[reg];
-                adsr_word = voice_reg[SPU_VREG_ADSR1];
+                voice_base = (unsigned char *)(reg * sizeof(*_spu_RXX));
+                voice_base += (unsigned long)_spu_RXX;
+                adsr_word = ((volatile unsigned short *)voice_base)[SPU_VREG_ADSR1];
                 adsr_word &= 0xff;
                 adsr_word |= (rate | mode) << 8;
-                voice_reg[SPU_VREG_ADSR1] = adsr_word;
+                ((volatile unsigned short *)voice_base)[SPU_VREG_ADSR1] = adsr_word;
             }
             if (all || (mask & SPU_VOICE_ADSR_DR)) {
                 rate = arg->dr;
@@ -171,11 +172,12 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
                         break;
                     }
                 }
-                voice_reg = &_spu_RXX[reg];
-                adsr_word = voice_reg[SPU_VREG_ADSR2];
+                voice_base = (unsigned char *)(reg * sizeof(*_spu_RXX));
+                voice_base += (unsigned long)_spu_RXX;
+                adsr_word = ((volatile unsigned short *)voice_base)[SPU_VREG_ADSR2];
                 adsr_word &= 0x3f;
                 adsr_word |= (rate | mode) << 6;
-                voice_reg[SPU_VREG_ADSR2] = adsr_word;
+                ((volatile unsigned short *)voice_base)[SPU_VREG_ADSR2] = adsr_word;
             }
             if (all || (mask & SPU_VOICE_ADSR_RR)) {
                 rate = arg->rr;

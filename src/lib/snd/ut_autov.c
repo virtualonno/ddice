@@ -1,15 +1,19 @@
-/* Schedule automatic volume fade on a single SPU voice channel. */
+/* Schedule automatic volume fade on a single SPU voice channel.
+ * Sony compiled SsUtAutoVol returning int rather than the short in <libsnd.h>. */
 #include <sys/types.h>
-#include <libspu.h>
-#include <libsnd.h>
-#include "psyq/snd_vm.h"
+#include "psyq/psx_hw.h"
+#include "psyq/snd_autovol.h"
 
-short SsUtAutoVol(short vc, short start_vol, short end_vol, short delta_time)
+int SsUtAutoVol(short vc, short start_vol, short end_vol, short delta_time)
 {
+    int ret;
+
     _autovol = SetAutoVol;
     if ((u_short)vc >= SPU_VOICE_COUNT) {
-        return -1;
+        ret = -1;
+    } else {
+        SeAutoVol(vc, start_vol, end_vol, delta_time);
+        ret = 0;
     }
-    SeAutoVol(vc, start_vol, end_vol, delta_time);
-    return 0;
+    return ret;
 }

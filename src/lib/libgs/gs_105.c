@@ -19,9 +19,9 @@ void GsMapModelingData(u_long *p)
     n = *p++;
     objects = (struct TMD_STRUCT *)p;
     if (n > 0) do {
-        objects[i].vertop = (u_long *)((u_char *)p + (u_long)objects[i].vertop);
-        objects[i].nortop = (u_long *)((u_char *)p + (u_long)objects[i].nortop);
-        objects[i].primtop = (u_long *)((u_char *)p + (u_long)objects[i].primtop);
+        objects[i].vertop = (u_long *)((u_char *)objects[i].vertop + (u_long)p);
+        objects[i].nortop = (u_long *)((u_char *)objects[i].nortop + (u_long)p);
+        objects[i].primtop = (u_long *)((u_char *)objects[i].primtop + (u_long)p);
         i++;
     } while (i < n);
 }

@@ -3,18 +3,18 @@
     {
       "id": "SLUS_006.72",
       "measures": {
-        "complete_code": 69124,
-        "complete_code_percent": 95.44877105771886,
+        "complete_code": 72420,
+        "complete_code_percent": 100.0,
         "complete_data": 12788,
         "complete_data_percent": 100.0,
         "complete_units": 119,
-        "fuzzy_match_percent": 99.88400994200497,
-        "matched_code": 70768,
-        "matched_code_percent": 97.71886219276443,
-        "matched_data": 12516,
-        "matched_data_percent": 97.87300594307163,
-        "matched_functions": 384,
-        "matched_functions_percent": 99.48186528497409,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 72420,
+        "matched_code_percent": 100.0,
+        "matched_data": 12788,
+        "matched_data_percent": 100.0,
+        "matched_functions": 386,
+        "matched_functions_percent": 100.0,
         "total_code": 72420,
         "total_data": 12788,
         "total_functions": 386,
@@ -25,18 +25,18 @@
     {
       "id": "MAIN.EXE",
       "measures": {
-        "complete_code": 625608,
-        "complete_code_percent": 99.42532389101497,
+        "complete_code": 629224,
+        "complete_code_percent": 100.0,
         "complete_data": 164224,
         "complete_data_percent": 100.0,
         "complete_units": 388,
-        "fuzzy_match_percent": 99.97441292766963,
-        "matched_code": 627252,
-        "matched_code_percent": 99.68659809543183,
-        "matched_data": 163680,
-        "matched_data_percent": 99.66874512860483,
-        "matched_functions": 1474,
-        "matched_functions_percent": 99.66193373901285,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 629224,
+        "matched_code_percent": 100.0,
+        "matched_data": 164224,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1479,
+        "matched_functions_percent": 100.0,
         "total_code": 629224,
         "total_data": 164224,
         "total_functions": 1479,
@@ -47,18 +47,18 @@
     {
       "id": "DEMO1.EXE",
       "measures": {
-        "complete_code": 501300,
-        "complete_code_percent": 99.28384127260772,
+        "complete_code": 504916,
+        "complete_code_percent": 100.0,
         "complete_data": 591148,
         "complete_data_percent": 100.0,
         "complete_units": 351,
-        "fuzzy_match_percent": 99.96811350798944,
-        "matched_code": 502944,
-        "matched_code_percent": 99.60943998605708,
-        "matched_data": 590332,
-        "matched_data_percent": 99.86196350152585,
-        "matched_functions": 1341,
-        "matched_functions_percent": 99.62852897473996,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 504916,
+        "matched_code_percent": 100.0,
+        "matched_data": 591148,
+        "matched_data_percent": 100.0,
+        "matched_functions": 1346,
+        "matched_functions_percent": 100.0,
         "total_code": 504916,
         "total_data": 591148,
         "total_functions": 1346,
@@ -69,18 +69,18 @@
     {
       "id": "TITLE1.EXE",
       "measures": {
-        "complete_code": 73920,
-        "complete_code_percent": 95.73145462080397,
+        "complete_code": 77216,
+        "complete_code_percent": 100.0,
         "complete_data": 247088,
         "complete_data_percent": 100.0,
         "complete_units": 124,
-        "fuzzy_match_percent": 99.89121425611272,
-        "matched_code": 75564,
-        "matched_code_percent": 97.86054703688355,
-        "matched_data": 246272,
-        "matched_data_percent": 99.66975328627858,
-        "matched_functions": 397,
-        "matched_functions_percent": 99.49874686716792,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 77216,
+        "matched_code_percent": 100.0,
+        "matched_data": 247088,
+        "matched_data_percent": 100.0,
+        "matched_functions": 399,
+        "matched_functions_percent": 100.0,
         "total_code": 77216,
         "total_data": 247088,
         "total_functions": 399,
@@ -91,18 +91,18 @@
     {
       "id": "MOVIE1.EXE",
       "measures": {
-        "complete_code": 74204,
-        "complete_code_percent": 95.74709677419355,
+        "complete_code": 77500,
+        "complete_code_percent": 100.0,
         "complete_data": 247284,
         "complete_data_percent": 100.0,
         "complete_units": 124,
-        "fuzzy_match_percent": 99.8916129032258,
-        "matched_code": 75848,
-        "matched_code_percent": 97.8683870967742,
-        "matched_data": 246468,
-        "matched_data_percent": 99.67001504343185,
-        "matched_functions": 397,
-        "matched_functions_percent": 99.49874686716792,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 77500,
+        "matched_code_percent": 100.0,
+        "matched_data": 247284,
+        "matched_data_percent": 100.0,
+        "matched_functions": 399,
+        "matched_functions_percent": 100.0,
         "total_code": 77500,
         "total_data": 247284,
         "total_functions": 399,
@@ -135,18 +135,18 @@
     {
       "id": "sdk",
       "measures": {
-        "complete_code": 502404,
-        "complete_code_percent": 96.70467581863399,
+        "complete_code": 519524,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 929,
-        "fuzzy_match_percent": 99.88951424765747,
-        "matched_code": 510624,
-        "matched_code_percent": 98.28689338702351,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 519524,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2340,
-        "matched_functions_percent": 99.32088285229202,
+        "matched_functions": 2356,
+        "matched_functions_percent": 100.0,
         "total_code": 519524,
         "total_data": 0,
         "total_functions": 2356,
@@ -156,18 +156,18 @@
     }
   ],
   "measures": {
-    "complete_code": 1344156,
-    "complete_code_percent": 98.74235643616724,
+    "complete_code": 1361276,
+    "complete_code_percent": 100.0,
     "complete_data": 1262532,
     "complete_data_percent": 100.0,
     "complete_units": 1106,
-    "fuzzy_match_percent": 99.9578336795771,
-    "matched_code": 1352376,
-    "matched_code_percent": 99.34620165197947,
-    "matched_data": 1259268,
-    "matched_data_percent": 99.74147189932611,
-    "matched_functions": 3993,
-    "matched_functions_percent": 99.60089797954602,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 1361276,
+    "matched_code_percent": 100.0,
+    "matched_data": 1262532,
+    "matched_data_percent": 100.0,
+    "matched_functions": 4009,
+    "matched_functions_percent": 100.0,
     "total_code": 1361276,
     "total_data": 1262532,
     "total_functions": 4009,
@@ -1230,24 +1230,24 @@
           "size": 160
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBGPU:PRIM alignment_fill (SLUS:800948D8)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1760,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 99.31818181818181,
-        "matched_code": 1644,
-        "matched_code_percent": 93.4090909090909,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1760,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 38,
-        "matched_functions_percent": 97.43589743589743,
+        "matched_functions": 39,
+        "matched_functions_percent": 100.0,
         "total_code": 1760,
         "total_data": 0,
         "total_functions": 39,
@@ -1261,9 +1261,9 @@
           "SLUS_006.72",
           "sdk"
         ],
-        "source_path": "LIBGPU:PRIM"
+        "source_path": "src/lib/gpu/prim.c"
       },
-      "name": "SLUS_006.72/LIBGPU:PRIM"
+      "name": "SLUS_006.72/src/lib/gpu/prim.c"
     },
     {
       "functions": [
@@ -6360,24 +6360,24 @@
           "size": 1528
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSPU:S_SVA alignment_fill (SLUS:800A27C8)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1536,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 95.3125,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1536,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 1536,
         "total_data": 0,
         "total_functions": 1,
@@ -6391,9 +6391,9 @@
           "SLUS_006.72",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_SVA"
+        "source_path": "src/lib/spu/s_sva.c"
       },
-      "name": "SLUS_006.72/LIBSPU:S_SVA"
+      "name": "SLUS_006.72/src/lib/spu/s_sva.c"
     },
     {
       "functions": [
@@ -16269,24 +16269,24 @@
           "size": 160
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBGPU:PRIM alignment_fill (MAIN:8010CD14)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1760,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 99.31818181818181,
-        "matched_code": 1644,
-        "matched_code_percent": 93.4090909090909,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1760,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 38,
-        "matched_functions_percent": 97.43589743589743,
+        "matched_functions": 39,
+        "matched_functions_percent": 100.0,
         "total_code": 1760,
         "total_data": 0,
         "total_functions": 39,
@@ -16300,9 +16300,9 @@
           "MAIN.EXE",
           "sdk"
         ],
-        "source_path": "LIBGPU:PRIM"
+        "source_path": "src/lib/gpu/prim.c"
       },
-      "name": "MAIN.EXE/LIBGPU:PRIM"
+      "name": "MAIN.EXE/src/lib/gpu/prim.c"
     },
     {
       "functions": [
@@ -17361,18 +17361,18 @@
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 112,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 89.28571428571429,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 112,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 112,
         "total_data": 0,
         "total_functions": 1,
@@ -17386,9 +17386,9 @@
           "MAIN.EXE",
           "sdk"
         ],
-        "source_path": "LIBGS:GS_105"
+        "source_path": "src/lib/libgs/gs_105.c"
       },
-      "name": "MAIN.EXE/LIBGS:GS_105"
+      "name": "MAIN.EXE/src/lib/libgs/gs_105.c"
     },
     {
       "functions": [
@@ -25214,24 +25214,24 @@
           "size": 100
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSND:UT_AUTOV alignment_fill (MAIN:80128A10)",
           "size": 12
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 112,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 74.10714285714286,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 112,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 112,
         "total_data": 0,
         "total_functions": 1,
@@ -25245,9 +25245,9 @@
           "MAIN.EXE",
           "sdk"
         ],
-        "source_path": "LIBSND:UT_AUTOV"
+        "source_path": "src/lib/snd/ut_autov.c"
       },
-      "name": "MAIN.EXE/LIBSND:UT_AUTOV"
+      "name": "MAIN.EXE/src/lib/snd/ut_autov.c"
     },
     {
       "functions": [
@@ -27406,24 +27406,24 @@
           "size": 1528
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSPU:S_SVA alignment_fill (MAIN:8012F4C4)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1536,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 95.3125,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1536,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 1536,
         "total_data": 0,
         "total_functions": 1,
@@ -27437,9 +27437,9 @@
           "MAIN.EXE",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_SVA"
+        "source_path": "src/lib/spu/s_sva.c"
       },
-      "name": "MAIN.EXE/LIBSPU:S_SVA"
+      "name": "MAIN.EXE/src/lib/spu/s_sva.c"
     },
     {
       "functions": [
@@ -27503,18 +27503,18 @@
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 96,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 62.5,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 96,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 96,
         "total_data": 0,
         "total_functions": 1,
@@ -27528,9 +27528,9 @@
           "MAIN.EXE",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_GVV"
+        "source_path": "src/lib/spu/s_gvv.c"
       },
-      "name": "MAIN.EXE/LIBSPU:S_GVV"
+      "name": "MAIN.EXE/src/lib/spu/s_gvv.c"
     },
     {
       "functions": [
@@ -35159,24 +35159,24 @@
           "size": 160
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBGPU:PRIM alignment_fill (DEMO1:800E9584)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1760,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 99.31818181818181,
-        "matched_code": 1644,
-        "matched_code_percent": 93.4090909090909,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1760,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 38,
-        "matched_functions_percent": 97.43589743589743,
+        "matched_functions": 39,
+        "matched_functions_percent": 100.0,
         "total_code": 1760,
         "total_data": 0,
         "total_functions": 39,
@@ -35190,9 +35190,9 @@
           "DEMO1.EXE",
           "sdk"
         ],
-        "source_path": "LIBGPU:PRIM"
+        "source_path": "src/lib/gpu/prim.c"
       },
-      "name": "DEMO1.EXE/LIBGPU:PRIM"
+      "name": "DEMO1.EXE/src/lib/gpu/prim.c"
     },
     {
       "functions": [
@@ -36251,18 +36251,18 @@
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 112,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 89.28571428571429,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 112,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 112,
         "total_data": 0,
         "total_functions": 1,
@@ -36276,9 +36276,9 @@
           "DEMO1.EXE",
           "sdk"
         ],
-        "source_path": "LIBGS:GS_105"
+        "source_path": "src/lib/libgs/gs_105.c"
       },
-      "name": "DEMO1.EXE/LIBGS:GS_105"
+      "name": "DEMO1.EXE/src/lib/libgs/gs_105.c"
     },
     {
       "functions": [
@@ -44352,24 +44352,24 @@
           "size": 100
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSND:UT_AUTOV alignment_fill (DEMO1:801053C0)",
           "size": 12
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 112,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 74.10714285714286,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 112,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 112,
         "total_data": 0,
         "total_functions": 1,
@@ -44383,9 +44383,9 @@
           "DEMO1.EXE",
           "sdk"
         ],
-        "source_path": "LIBSND:UT_AUTOV"
+        "source_path": "src/lib/snd/ut_autov.c"
       },
-      "name": "DEMO1.EXE/LIBSND:UT_AUTOV"
+      "name": "DEMO1.EXE/src/lib/snd/ut_autov.c"
     },
     {
       "functions": [
@@ -46673,24 +46673,24 @@
           "size": 1528
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSPU:S_SVA alignment_fill (DEMO1:8010BEA4)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1536,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 95.3125,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1536,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 1536,
         "total_data": 0,
         "total_functions": 1,
@@ -46704,9 +46704,9 @@
           "DEMO1.EXE",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_SVA"
+        "source_path": "src/lib/spu/s_sva.c"
       },
-      "name": "DEMO1.EXE/LIBSPU:S_SVA"
+      "name": "DEMO1.EXE/src/lib/spu/s_sva.c"
     },
     {
       "functions": [
@@ -46770,18 +46770,18 @@
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 96,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 62.5,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 96,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 96,
         "total_data": 0,
         "total_functions": 1,
@@ -46795,9 +46795,9 @@
           "DEMO1.EXE",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_GVV"
+        "source_path": "src/lib/spu/s_gvv.c"
       },
-      "name": "DEMO1.EXE/LIBSPU:S_GVV"
+      "name": "DEMO1.EXE/src/lib/spu/s_gvv.c"
     },
     {
       "functions": [
@@ -48981,24 +48981,24 @@
           "size": 160
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBGPU:PRIM alignment_fill (TITLE1:800946F0)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1760,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 99.31818181818181,
-        "matched_code": 1644,
-        "matched_code_percent": 93.4090909090909,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1760,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 38,
-        "matched_functions_percent": 97.43589743589743,
+        "matched_functions": 39,
+        "matched_functions_percent": 100.0,
         "total_code": 1760,
         "total_data": 0,
         "total_functions": 39,
@@ -49012,9 +49012,9 @@
           "TITLE1.EXE",
           "sdk"
         ],
-        "source_path": "LIBGPU:PRIM"
+        "source_path": "src/lib/gpu/prim.c"
       },
-      "name": "TITLE1.EXE/LIBGPU:PRIM"
+      "name": "TITLE1.EXE/src/lib/gpu/prim.c"
     },
     {
       "functions": [
@@ -53591,24 +53591,24 @@
           "size": 1528
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSPU:S_SVA alignment_fill (TITLE1:800A3740)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1536,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 95.3125,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1536,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 1536,
         "total_data": 0,
         "total_functions": 1,
@@ -53622,9 +53622,9 @@
           "TITLE1.EXE",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_SVA"
+        "source_path": "src/lib/spu/s_sva.c"
       },
-      "name": "TITLE1.EXE/LIBSPU:S_SVA"
+      "name": "TITLE1.EXE/src/lib/spu/s_sva.c"
     },
     {
       "functions": [
@@ -55528,24 +55528,24 @@
           "size": 160
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBGPU:PRIM alignment_fill (MOVIE1:80094854)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1760,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 99.31818181818181,
-        "matched_code": 1644,
-        "matched_code_percent": 93.4090909090909,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1760,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 38,
-        "matched_functions_percent": 97.43589743589743,
+        "matched_functions": 39,
+        "matched_functions_percent": 100.0,
         "total_code": 1760,
         "total_data": 0,
         "total_functions": 39,
@@ -55559,9 +55559,9 @@
           "MOVIE1.EXE",
           "sdk"
         ],
-        "source_path": "LIBGPU:PRIM"
+        "source_path": "src/lib/gpu/prim.c"
       },
-      "name": "MOVIE1.EXE/LIBGPU:PRIM"
+      "name": "MOVIE1.EXE/src/lib/gpu/prim.c"
     },
     {
       "functions": [
@@ -60138,24 +60138,24 @@
           "size": 1528
         },
         {
-          "fuzzy_match_percent": 0.0,
+          "fuzzy_match_percent": 100.0,
           "name": "LIBSPU:S_SVA alignment_fill (MOVIE1:800A38A4)",
           "size": 8
         }
       ],
       "measures": {
-        "complete_code": 0,
-        "complete_code_percent": 0.0,
+        "complete_code": 1536,
+        "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
-        "fuzzy_match_percent": 95.3125,
-        "matched_code": 0,
-        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 1536,
+        "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 0,
-        "matched_functions_percent": 0.0,
+        "matched_functions": 1,
+        "matched_functions_percent": 100.0,
         "total_code": 1536,
         "total_data": 0,
         "total_functions": 1,
@@ -60169,9 +60169,9 @@
           "MOVIE1.EXE",
           "sdk"
         ],
-        "source_path": "LIBSPU:S_SVA"
+        "source_path": "src/lib/spu/s_sva.c"
       },
-      "name": "MOVIE1.EXE/LIBSPU:S_SVA"
+      "name": "MOVIE1.EXE/src/lib/spu/s_sva.c"
     },
     {
       "functions": [

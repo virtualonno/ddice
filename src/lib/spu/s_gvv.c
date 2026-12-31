@@ -4,7 +4,8 @@
 
 void SpuGetVoiceVolume(int vNum, short *volL, short *volR)
 {
-    unsigned short *voice_reg = (unsigned short *)&_spu_RXX[vNum * SPU_VREG_COUNT];
+    unsigned char *voice_base = (unsigned char *)(vNum << 4) + (unsigned long)_spu_RXX;
+    unsigned short *voice_reg = (unsigned short *)voice_base;
     unsigned short raw_l = voice_reg[SPU_VREG_VOL_L];
     unsigned short raw_r = voice_reg[SPU_VREG_VOL_R];
     unsigned int l = raw_l & 0xffff;

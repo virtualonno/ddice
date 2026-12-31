@@ -25,7 +25,7 @@ LIBSND	src/lib/snd/LIBSND.LST	LIBSND.LIB	eb93897781b5873fc35707f8460f3b6c3bf22f6
 LIBSPU	src/lib/spu/LIBSPU.LST	LIBSPU.LIB	342788b08c0a251dc4f17685278fde8a7f2b6f24edc23d7ee7c12d5c0ade9695	marked	the kit file, each module of its member list built from source in place of the file's module of that name	-	the kit file as shipped
 LIBSN	src/lib/libsn/LIBSN.LST	LIBSN.LIB	1ef99108b065166613a4bf6c5b46a74bd0f584e8a570926e8e0c66497e64f547	plain	the kit file, each module of its member list built from source in place of the file's module of that name	-	the kit file as shipped
 LIBCOMB	-	LIBCOMB.LIB	4f7736b5d8c8c22e96153c7feb842d2c30f6897d1c875c80ba8d931669a9b991	plain	the kit file as shipped	-	the kit file as shipped
-LIBTAP	src/lib/libtap/LIBTAP.LST	LIBTAP.LIB	390bb8c1b738d64bb5d45a2931a1c8c10f313b7df64d889d2105a859f168524f	plain	the kit file, each module of its member list built from source in place of the file's module of that name	-	the kit file as shipped
+LIBTAP	src/lib/libtap/LIBTAP.LST	LIBTAP.LIB	390bb8c1b738d64bb5d45a2931a1c8c10f313b7df64d889d2105a859f168524f	plain	only the modules of its member list, built from source: every module the executables take from it is in that list, and the kit file is not read	-	the kit file as shipped
 LIBMCRD	-	LIBMCRD.LIB	3364a99bdbf143c631353fd08ead1b11d5e5e46251ba136f65d40968ecfbf45e	plain	the kit file as shipped	-	the kit file as shipped
 LIBDS	src/lib/libds/LIBDS.LST	LIBDS.LIB	11ead0a6790002b9f27eca2f0d39c7607f71a9e6efaad81314a972a158ed0062	marked	the kit file, each module of its member list built from source in place of the file's module of that name	-	the kit file as shipped
 LIBSIO	-	LIBSIO.LIB	6184cc84de96e076a458c7345b10afcd4ce71bd19b7affa2909c41f3d3cd0e1a	marked	the kit file as shipped	-	the kit file as shipped

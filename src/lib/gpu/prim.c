@@ -207,7 +207,7 @@ void SetDrawLoad(DR_LOAD *p, RECT *rect)
 	p->code[0] = GP0_CPU_TO_VRAM;
 	p->code[1] = *(u_long *)&rect->x;
 	p->code[2] = *(u_long *)&rect->w;
-	((u_long *)p)[len] = GP0_CLEAR_CACHE;
+	p->code[len - 1] = GP0_CLEAR_CACHE;
 }
 
 int MargePrim(void *p0, void *p1)
