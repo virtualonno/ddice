@@ -145,7 +145,6 @@ extern unsigned short note2pitch(void);
 extern unsigned short note2pitch2(unsigned short note, unsigned short fine);
 extern void vmNoiseOn(unsigned char voice);
 extern void vmNoiseOff(unsigned char voice);
-extern void SpuVmFlush(void);
 extern void _SsVmFlush(void);
 
 #endif /* _PSYQ_SND_VM_H_ */
