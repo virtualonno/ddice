@@ -113,8 +113,8 @@ The numbered families repeat their representative layout: `DEMO2`–`DEMO4`, `TI
 | --- | ---: |
 | Game and shared C translation units | 175 |
 | Game and shared startup assembly units (`src/shared/2mbyte.s`) | 1 |
-| PsyQ 4.1 runtime library C units (`src/lib/`) | 214 |
-| PsyQ 4.1 runtime library assembly units (`src/lib/`) | 123 |
+| Sony Runtime Library 4.1 / `LIBSN` C units (`src/lib/`, including NEWS-OS `cc 2.11` `LIBTAP`) | 214 |
+| Sony Runtime Library 4.1 / `LIBSN` assembly units (`src/lib/`) | 123 |
 | Linked PS-X executables verified byte-for-byte | 47 |
 | Initialized `sound_parameters` slots (followed by 10 zero-filled tail slots) | 72 of 82 |
 

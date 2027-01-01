@@ -29,7 +29,7 @@ Every public symbol in the source tree reflects an observed storage or behaviora
 
 ## Data naming rules
 
-Routines and globals use `snake_case`, constants and record tags use `UPPER_SNAKE_CASE`, and Sony PsyQ SDK interfaces retain Sony's original spelling. A field is named only when its reads and writes establish its role. Persisted but unused byte spans (such as `DISPLAY_STATE` trailing bytes and `PLAYER_CONFIG` callback slots rebound on load by `restore_mode_config_callbacks()`) remain documented by offset and serialization behavior rather than speculative names. Zero address-derived routine names, placeholder fields, or offset-laundered identifiers are permitted in the tree.
+Routines and globals use `snake_case`, constants and record tags use `UPPER_SNAKE_CASE`, and Sony PlayStation Programmer Tool Runtime Library interfaces retain Sony's original spelling. A field is named only when its reads and writes establish its role. Persisted but unused byte spans (such as `DISPLAY_STATE` trailing bytes and `PLAYER_CONFIG` callback slots rebound on load by `restore_mode_config_callbacks()`) remain documented by offset and serialization behavior rather than speculative names. Zero address-derived routine names, placeholder fields, or offset-laundered identifiers are permitted in the tree.
 
 ## Symbol index anchors
 

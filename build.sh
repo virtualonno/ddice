@@ -8,12 +8,14 @@ NEEDS_DOS=1
 NEEDS_DIRECT_CC=0
 NEEDS_GNU_AS=0
 NEEDS_EXTERNAL_TOOLS=0
+NATIVE_OVERRIDE_VARS='CPP_CYGNUS_2_7_2_970404 CC1_CYGNUS_2_7_2_970404'
 HAS_ASSETS=0; HAS_STATED=0; HAS_UNIT_RECIPES=0; COMMONS_ORDER=''
 NATIVE_BUILD_DRIVER=1
 usage() {
     cat <<'EOF'
 Usage: sh build.sh [--build-dir DIR] [--report DIR] [-j|--jobs N] [PROGRAM...]
 Kits (psyq-4.1): PSYQ_4_1, PSYQ_4_3 | PSYQ_ROOTS / PSYQ_ROOTS_LINES
+Native open-source compiler overrides (optional; host binary, skips period .exe SHA-256): CPP_CYGNUS_2_7_2_970404, CC1_CYGNUS_2_7_2_970404
 Host: HOST_CC (C99 compiler), JOBS (default: CPU count), WIN32_RUNNER, DOS_RUNNER / DOS_RUNNER_BIN (+ DOS_RUNNER_ARGS)
 EOF
 }
@@ -139,6 +141,23 @@ ensure_host_tool() {
     printf '%s\n' "$_ht_sha" > "$_ht_stamp"
     printf '%s\n' "$_ht_exe"
 }
+resolve_native_override() {
+    _ov_var="$1" _ov_val="$2"
+    if [ -f "$_ov_val" ]; then
+        case "$_ov_val" in
+            *.exe|*.EXE) ;;
+            *) [ -x "$_ov_val" ] || { echo "error: $_ov_var is not executable: $_ov_val" >&2; return 1; } ;;
+        esac
+        _ov_dir=$(resolve_physical_dir "$(dirname "$_ov_val")" 2>/dev/null) || { echo "error: $_ov_var invalid path: $_ov_val" >&2; return 1; }
+        printf '%s/%s\n' "$_ov_dir" "$(basename "$_ov_val")"
+        return 0
+    elif command -v "$_ov_val" >/dev/null 2>&1; then
+        command -v "$_ov_val"
+        return 0
+    fi
+    echo "error: $_ov_var does not name an executable binary: $_ov_val" >&2
+    return 1
+}
 BUILD_DIR="${BUILD_DIR:-}" REPORT_DIR="" WANT_BUILDS=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -166,6 +185,10 @@ fi
 _rdir=""
 if [ -n "$REPORT_DIR" ]; then mkdir -p "$REPORT_DIR"; _rdir=$(tool_path "$(resolve_physical_dir "$REPORT_DIR")"); fi
 eval "PRIMARY_KIT=\${PSYQ_4_1:-}"; INCLUDE_KIT=''
+OV_ERR=0
+OV_CPP_0=""; if [ -n "${CPP_CYGNUS_2_7_2_970404:-}" ]; then OV_CPP_0=$(resolve_native_override CPP_CYGNUS_2_7_2_970404 "$CPP_CYGNUS_2_7_2_970404") || OV_ERR=1; fi
+OV_CC1_4=""; if [ -n "${CC1_CYGNUS_2_7_2_970404:-}" ]; then OV_CC1_4=$(resolve_native_override CC1_CYGNUS_2_7_2_970404 "$CC1_CYGNUS_2_7_2_970404") || OV_ERR=1; fi
+[ "$OV_ERR" = "0" ] || exit 1
 {
     printf 'root\t%s\n' "$(tool_path "$ROOT")"
     printf 'config_dir\t%s\n' "$CONFIG_DIR"
@@ -192,11 +215,11 @@ eval "PRIMARY_KIT=\${PSYQ_4_1:-}"; INCLUDE_KIT=''
     printf 'report_stem\t%s\n' 'SLUS_006.72'
     printf 'report_stem\t%s\n' 'SCPS_100.51'
     printf 'report_stem\t%s\n' 'SCES_013.12'
-    printf 'tool\tCPP_0\tCPPPSX.EXE\t2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d\tPSYQ_4_1\t0\t%s\n' "$(_tpath "${PSYQ_4_1:-}")"
+    printf 'tool\tCPP_0\tCPPPSX.EXE\t2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d\tPSYQ_4_1\t0\t%s\t%s\n' "$(_tpath "${PSYQ_4_1:-}")" "$(_tpath "${OV_CPP_0:-}")"
     printf 'tool\tASMPSX_1\tASMPSX.EXE\t48dbf425831d4c7d7086e12ce6ab92c92770ebbea4d2939e0d0f8e8b2abfd74f\tPSYQ_4_1\t0\t%s\n' "$(_tpath "${PSYQ_4_1:-}")"
     printf 'tool\tDMPSX_2\tDMPSX.EXE\td651d94d7a346d8e723436ce3264a5d3c29f52eb0874e8e4927811c38e8936a9\tPSYQ_4_1\t1\t%s\n' "$(_tpath "${PSYQ_4_1:-}")"
     printf 'tool\tLINK_3\tPSYLINK.EXE\t0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b\tPSYQ_4_3\t0\t%s\n' "$(_tpath "${PSYQ_4_3:-}")"
-    printf 'tool\tCC1_4\tCC1PSX.EXE\t17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49\tPSYQ_4_1\t0\t%s\n' "$(_tpath "${PSYQ_4_1:-}")"
+    printf 'tool\tCC1_4\tCC1PSX.EXE\t17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49\tPSYQ_4_1\t0\t%s\t%s\n' "$(_tpath "${PSYQ_4_1:-}")" "$(_tpath "${OV_CC1_4:-}")"
     printf 'tool\tAS_5\tASPSX.EXE\t44103a7e64432095d0795e434232aa8deabeade393063f56e00ce0d329382df7\tPSYQ_4_1\t0\t%s\n' "$(_tpath "${PSYQ_4_1:-}")"
     if [ -n "${PSYQ_ROOTS_LINES:-}" ]; then
         printf '%s\n' "$PSYQ_ROOTS_LINES" | while IFS= read -r _kr; do [ -n "$_kr" ] && printf 'kit_root\t%s\n' "$(tool_path "$_kr")"; done

@@ -36,7 +36,7 @@ PAL Time Limited Trial retains several unscaled 60 Hz comparisons in `src/MAIN/p
 
 Europe enlarges `TIM/FONTS.TIM` from 26,944 bytes to 32,832 bytes, moving every subsequent resident low-RAM slot upward by `0x1700` bytes (`include/dd/tim_slots.h`), and relocates CLUTs because the 511-line PAL framebuffer consumes lower VRAM rows. Ten localized `CHU` and `TECK1` movie streams consume disc capacity on the European release, trimming Red Book CD-DA Tracks 07, 11, and 12 by a combined 27,765,360 bytes relative to Japan and North America.
 
-USA `MOVIE1`–`MOVIE4` grow to 163,840 bytes (160 KiB) compared to 159,744 bytes in Japan and 161,792 bytes in Europe due to the interlaced 512-line `THQ1.STR` playback path. Across the complete tree, 175 game/shared C units plus `src/shared/2mbyte.s` and 14 PsyQ 4.1 runtime libraries reproduce all 47 executables byte for byte.
+USA `MOVIE1`–`MOVIE4` grow to 163,840 bytes (160 KiB) compared to 159,744 bytes in Japan and 161,792 bytes in Europe due to the interlaced 512-line `THQ1.STR` playback path. Across the complete tree, 175 game/shared C units plus `src/shared/2mbyte.s` and 14 Sony Runtime Library 4.1 / `LIBSN` libraries reproduce all 47 executables byte for byte.
 
 ## Sources
 

@@ -4,7 +4,7 @@ Devil Dice has three text pipelines. Japan converts Shift-JIS through the BIOS K
 
 ## Japan Kanji path
 
-The Japan build's `DD_HAS_KANJI_KROM` path uses BIOS Kanji conversion through `Krom2RawAdd`/`Krom2Tim` helpers in the PsyQ GPU library. `display_help.c` builds a 300×80 two-row help box and uses the Kanji ROM rather than the USA bitmap table. Shift-JIS strings also appear in `card_load_menu.c` for the Memory Card title and rank letters.
+The Japan build's `DD_HAS_KANJI_KROM` path uses BIOS Kanji conversion through `Krom2RawAdd`/`Krom2Tim` helpers in Sony's Runtime Library GPU library (`LIBGPU`). `display_help.c` builds a 300×80 two-row help box and uses the Kanji ROM rather than the USA bitmap table. Shift-JIS strings also appear in `card_load_menu.c` for the Memory Card title and rank letters.
 
 ## USA bitmap path
 

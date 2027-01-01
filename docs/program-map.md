@@ -1,6 +1,6 @@
 # Program map
 
-Devil Dice is structured as a 47-executable PlayStation `LoadExec` chain. Each `LoadExec` replaces the active `PS-X EXE` at `0x80090000`, while the boot-loaded resident asset arena at `0x80010000`–`0x8008FFFF` and the uploaded SPU waveform bank (`PSYFORP.VB`) remain resident across executable boundaries. The source tree reconstructs 175 game and shared C units organized into subsystem directories under `src/MAIN/` and `src/DEMO/`, one shared CRT startup assembly unit (`src/shared/2mbyte.s`), and all 14 Sony PsyQ 4.1 runtime library families under `src/lib/`.
+Devil Dice is structured as a 47-executable PlayStation `LoadExec` chain. Each `LoadExec` replaces the active `PS-X EXE` at `0x80090000`, while the boot-loaded resident asset arena at `0x80010000`–`0x8008FFFF` and the uploaded SPU waveform bank (`PSYFORP.VB`) remain resident across executable boundaries. The source tree reconstructs 175 game and shared C units organized into subsystem directories under `src/MAIN/` and `src/DEMO/`, one shared SN Systems CRT startup assembly unit (`src/shared/2mbyte.s`), and all 14 Sony PlayStation Programmer Tool Runtime Library 4.1 / `LIBSN` families under `src/lib/`.
 
 ## Hardware envelope and ownership
 
@@ -104,6 +104,6 @@ The ledger below partitions all 175 game/shared C translation units (plus `src/s
 | Fonts and localization | `src/MAIN/font/{menu_text,font_data,font_data_eu,font_draw,font_scaled_digits,font_strings,glyphs,help_text,help_text_eu}.c`, `src/MAIN/hud/{display_help,display_messages}.c`, `src/DEMO/hud/{display_help,font_draw,glyphs}.c` | 14 C |
 | Attract and recorder | `src/DEMO/attract/{attract_start,attract_transition,attract_progress,replay_state,replay_events,recording,recording_pal}.c` | 7 C |
 
-## PsyQ library families
+## Sony Runtime Library 4.1 and `LIBSN` families
 
-The 14 library directories under `src/lib/` reconstruct the linked Sony PsyQ 4.1 runtime families (`api`, `c2`, `card`, `cd`, `etc`, `gpu`, `gte`, `libds`, `libgs`, `libsn`, `libtap`, `press`, `snd`, `spu`), totaling 214 C units and 123 assembly units inventoried in [assembly inventory](assembly.md) and [building](building.md).
+The 14 library directories under `src/lib/` reconstruct the linked Sony PlayStation Programmer Tool Runtime Library 4.1 families (`api`, `c2`, `card`, `cd`, `etc`, `gpu`, `gte`, `libds`, `libgs`, `press`, `snd`, `spu`, and NEWS-OS `cc 2.11`-built `libtap`) alongside SN Systems' `libsn`, totaling 214 C units and 123 assembly units inventoried in [assembly inventory](assembly.md) and [building](building.md).

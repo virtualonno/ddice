@@ -113,4 +113,4 @@ In Europe's `SCES_013.12`, `src/SLUS/main.c` retains tentative `COMMON` declarat
 
 ### Sony Runtime Library `SpuVmCur` Layout (`include/psyq/snd_vm.h`)
 
-`LIBSND` modules under `src/lib/snd/` depend on the PsyQ 4.1 `0x20`-byte `SpuVmCur` struct (`include/psyq/snd_vm.h`) retaining `tone_min` (`+0x12`) and `tone_max` (`+0x13`), plus `-mhard-float` in the library build recipe to keep GCC 2.7.2's `loop.c` invariant-hoisting budget at 60 non-fixed registers ([building.md](building.md#toolchain-and-abi)).
+`LIBSND` modules under `src/lib/snd/` depend on the Sony PlayStation Programmer Tool Runtime Library 4.1 `0x20`-byte `SpuVmCur` struct (`include/psyq/snd_vm.h`) retaining `tone_min` (`+0x12`) and `tone_max` (`+0x13`), plus `-mhard-float` in the library build recipe to keep GCC 2.7.2's `loop.c` invariant-hoisting budget at 60 non-fixed registers ([building.md](building.md#toolchain-and-abi)).

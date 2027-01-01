@@ -1,6 +1,6 @@
 # Assembly inventory
 
-Assembly in this tree has three distinct origins: the shared SN Systems CRT startup object, the 14 Sony PsyQ 4.1 runtime library families, and low-level MIPS/GTE hardware contracts. A `.s` suffix is never by itself evidence of handwritten game algorithms; every retained non-library assembly unit carries explicit provenance and verified register-contract annotations (passing strict assembly contract verification with zero header contradictions across all 11,560 analyzed routines in all 47 executables).
+Assembly in this tree has three distinct origins: the shared SN Systems PsyQ CRT startup object, the 14 Sony PlayStation Programmer Tool Runtime Library 4.1 (and SN Systems `LIBSN`) families, and low-level MIPS/GTE hardware contracts. A `.s` suffix is never by itself evidence of handwritten game algorithms; every retained non-library assembly unit carries explicit provenance and verified register-contract annotations (passing strict assembly contract verification with zero header contradictions across all 11,560 analyzed routines in all 47 executables).
 
 ## Provenance taxonomy
 
@@ -19,7 +19,7 @@ Assembly in this tree has three distinct origins: the shared SN Systems CRT star
 
 Zero game algorithm files are written in assembly, and zero inline `asm` statements appear in any C file under `src/`. The 28 executables linked with `2MBYTE.OBJ` (`SCPS`, `SLUS`, `SCES`, `MAIN_EU_LANGS`, `TITLE1`–`4`, and `MOVIE1`–`4` across all three regions) share `src/shared/2mbyte.s`. The remaining 19 executables (`MAIN*` and `DEMO*`) link startup from `src/lib/libsn/` (`snmain.s`), classified under the runtime families below.
 
-## PsyQ 4.1 runtime families
+## Sony Runtime Library 4.1 and SN Systems `LIBSN` families
 
 | Family | Primary responsibility | Assembly treatment |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Zero game algorithm files are written in assembly, and zero inline `asm` stateme
 | `libds` | Extended CD-ROM Disc System callbacks (`dscb.c`) | hardware and BIOS contract |
 | `libgs` | `Gs*` object, TMD fast-sort (`da*.s`), and ordering-table helpers | compiler/runtime library code plus COP2/GPU contracts |
 | `libsn` | Startup (`snmain.s`) and SN runtime definitions | `abi_trampoline_or_crt` |
-| `libtap` | Multitap SIO0 polling (`tap.c` built with NEWS-OS 4.2.1R `cc2.11`) | controller hardware contract |
+| `libtap` | Multitap SIO0 polling (`tap.c` built on Sony NEWS-OS 4.2.1R with `cc 2.11`) | controller hardware contract |
 | `press` | MDEC and `.STR` VLC/IDCT decoding | hardware contract |
 | `snd` | Sequence and VAB sound bank helpers | SPU and ABI contract |
 | `spu` | SPU DMA transfer, reverb, and voice control | hardware contract |
@@ -42,7 +42,7 @@ The 14 families contain 214 C units and 123 assembly units linked as SDK object 
 
 ## What the `.s` suffix does not establish
 
-Instruction scheduling, register allocation, load-delay `nop` placement, or an unresolved C match is never by itself a handwriting witness. A runtime module can contain target-specific COP2 instructions while remaining vendor library code, and a short CRT startup stub is not a game algorithm. The command files in [building](building.md) establish the exact link boundary between game objects, CRT startup, and PsyQ runtime libraries.
+Instruction scheduling, register allocation, load-delay `nop` placement, or an unresolved C match is never by itself a handwriting witness. A runtime module can contain target-specific COP2 instructions while remaining vendor library code, and a short CRT startup stub is not a game algorithm. The command files in [building](building.md) establish the exact link boundary between game objects, SN Systems CRT startup, and Sony Runtime Library 4.1 / `LIBSN` archives.
 
 ## Sources
 

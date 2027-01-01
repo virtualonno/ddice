@@ -26,7 +26,7 @@ marker at=0x0FC800 label="Row 505–508 gallery & help CLUTs"
 
 ## Mesh packet sorters
 
-`src/MAIN/fx/mesh_packets.c` uses PsyQ GTE library calls, not inline GTE assembly. `sort_mesh_f3()` and `sort_mesh_f4()` call `RotAverageNclip3/4`, reject negative clip or nonpositive clip values, copy source color, and link a flat packet using tag command sizes 4 and 5. `sort_lit_mesh_f4()` calls `NormalColorCol()` with the source normal; `sort_translucent_lit_mesh_f4()` sets semitransparency on the packet before lighting.
+`src/MAIN/fx/mesh_packets.c` uses Sony Runtime Library GTE (`LIBGTE`) calls, not inline GTE assembly. `sort_mesh_f3()` and `sort_mesh_f4()` call `RotAverageNclip3/4`, reject negative clip or nonpositive clip values, copy source color, and link a flat packet using tag command sizes 4 and 5. `sort_lit_mesh_f4()` calls `NormalColorCol()` with the source normal; `sort_translucent_lit_mesh_f4()` sets semitransparency on the packet before lighting.
 
 `sort_lit_mesh_ft4()` and `sort_translucent_lit_mesh_ft4()` initialize neutral RGB 128 modulation, copy four UV words, light, and link textured packet command size 9. `sort_mesh_ft4()` is the unlit textured variant. Die-face sorters additionally cache projected coordinates in `DICE_MODEL.flat[face]` and `DICE_MODEL.polygons[face]`, store `depth[face]` and `depth[0]`, and return the original packet pointer without advancing it when clipping rejects the face. The translucent die sorter uses `RotAverage4` rather than the backface-culling `RotAverageNclip4` path.
 
