@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devil Dice | matching decompilation and disassembly | PlayStation (PS1/PSX)</title>
+<meta name="description" content="Devil Dice / XI [sai] (PS1/PSX) 100% matching decompilation and disassembly: Japan, US, and Europe releases">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Devil Dice | matching decompilation and disassembly | PlayStation (PS1/PSX)">
+<meta property="og:description" content="Devil Dice / XI [sai] (PS1/PSX) 100% matching decompilation and disassembly: Japan, US, and Europe releases">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Devil Dice | matching decompilation and disassembly | PlayStation (PS1/PSX)">
+<meta name="twitter:description" content="Devil Dice / XI [sai] (PS1/PSX) 100% matching decompilation and disassembly: Japan, US, and Europe releases">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"Devil Dice | matching decompilation and disassembly | PlayStation (PS1/PSX)","description":"Devil Dice / XI [sai] (PS1/PSX) 100% matching decompilation and disassembly: Japan, US, and Europe releases","url":"https://virtualonno.github.io/ddice/","codeRepository":"https://github.com/virtualonno/ddice","image":"https://virtualonno.github.io/ddice/assets/social-preview.png","keywords":"devil-dice, xi-sai, decomp, decompilation, disassembly, matching-decompilation, matching-disassembly, reverse-engineering, playstation, ps1, psx, psyq, mips, c, game-preservation","dateModified":"2027-01-01T20:08:58Z"},{"@type":"WebSite","name":"Devil Dice | matching decompilation and disassembly | PlayStation (PS1/PSX)","url":"https://virtualonno.github.io/ddice/"}]}</script>
+<link rel="stylesheet" href="book/style.css">
+</head>
+<body>
+<main class="page">
+<header class="maketitle">
+<h1 id="devil-dice">Devil Dice</h1>
+<p class="doc-subtitle">Matching decompilation and disassembly &middot; PlayStation (PS1/PSX) &middot; 2027-01-01</p>
+<p class="doc-repo"><a href="https://github.com/virtualonno/ddice">github.com/virtualonno/ddice</a></p>
+<p class="doc-edition"><a href="book/complete.html">Single-page / print edition</a></p>
+</header>
+<section class="doc-preamble prose">
+<p>A matching decompilation and disassembly of <strong>Devil Dice</strong> (<em>XI [sai]</em>, Shift, published by Sony Computer Entertainment and THQ, 1998, PlayStation / PS1) in C and MIPS assembly. One shared source tree builds all <strong>47 PlayStation executables</strong> across Japan (<code>SCPS-10051</code>), North America (<code>SLUS-00672</code>), and Europe (<code>SCES-01312</code>), each identical byte for byte to the retail disc under the pinned period compiler, assembler, and linker. All <strong>14 linked Sony PlayStation Programmer Tool Runtime Library 4.1</strong> archives (shipped with SN Systems&#39; PsyQ 4.1 kit, alongside SN Systems&#39; <code>LIBSN</code> and Sony NEWS-OS <code>cc 2.11</code>-built <code>LIBTAP</code>) and SN Systems&#39; <code>2MBYTE.OBJ</code> startup are reconstructed in C and MIPS assembly under <code>src/</code>.</p>
+</section>
+<nav class="toc" aria-label="Table of contents">
+<h2 id="contents">Contents</h2>
+<p class="toc-part">Reference</p>
+<ol class="toc-list">
+<li><a href="book/program-map.html"><span class="toc-title">Program map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">1</span></a></li>
+<li><a href="book/formats.html"><span class="toc-title">Formats</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">2</span></a></li>
+<li><a href="book/history.html"><span class="toc-title">Release history</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">3</span></a></li>
+</ol>
+<p class="toc-part">Systems</p>
+<ol class="toc-list">
+<li><a href="book/systems--boot-and-exec-chain.html"><span class="toc-title">Boot sequence, resident arena, and exec chain</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">4</span></a></li>
+<li><a href="book/systems--frame-loop-and-timing.html"><span class="toc-title">Frame loop, pacing accumulator, and ordering tables</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">5</span></a></li>
+<li><a href="book/systems--rendering-and-vram.html"><span class="toc-title">3D scene rendering, camera, and VRAM layout</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">6</span></a></li>
+<li><a href="book/systems--character-mime-animation.html"><span class="toc-title">Character MIME vertex-morph animation</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">7</span></a></li>
+<li><a href="book/systems--audio-and-cd-da.html"><span class="toc-title">Resident VAB sound effects and Red Book CD-DA</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">8</span></a></li>
+<li><a href="book/systems--mdec-movies-and-title.html"><span class="toc-title">MDEC movie and title stream players</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">9</span></a></li>
+<li><a href="book/systems--memory-card-and-saves.html"><span class="toc-title">Memory Card driver and dual-copy save format</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">10</span></a></li>
+<li><a href="book/systems--input-and-multitap.html"><span class="toc-title">Multitap input, history ring, and hold thresholds</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">11</span></a></li>
+<li><a href="book/systems--board-dice-and-movement.html"><span class="toc-title">Board grid, die orientation, and player movement</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">12</span></a></li>
+<li><a href="book/systems--matching-chains-and-scoring.html"><span class="toc-title">Connected-component matching, chains, and scoring</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">13</span></a></li>
+<li><a href="book/systems--game-modes-and-spawning.html"><span class="toc-title">Mode rules, die spawning, and difficulty tables</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">14</span></a></li>
+<li><a href="book/systems--puzzle-mode-and-random-stages.html"><span class="toc-title">Puzzle mode and seeded random stages</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">15</span></a></li>
+<li><a href="book/systems--cpu-opponents.html"><span class="toc-title">Computer opponent heuristics</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">16</span></a></li>
+<li><a href="book/systems--hud-effects-and-popups.html"><span class="toc-title">Score popups, particles, and HUD panels</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">17</span></a></li>
+<li><a href="book/systems--menus-tutorials-and-gallery.html"><span class="toc-title">Menus, interactive tutorials, and gallery unlocks</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">18</span></a></li>
+<li><a href="book/systems--fonts-text-and-localization.html"><span class="toc-title">Font engines, Kanji ROM, and localization</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">19</span></a></li>
+<li><a href="book/systems--attract-replays-and-recorder.html"><span class="toc-title">Attract-mode replays and recorder</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">20</span></a></li>
+</ol>
+<p class="toc-part">Investigations and findings</p>
+<ol class="toc-list">
+<li><a href="book/findings.html"><span class="toc-title">Preservation findings</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">21</span></a></li>
+<li><a href="book/findings--build-provenance-and-media.html"><span class="toc-title">Build provenance and disc media forensics</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">22</span></a></li>
+<li><a href="book/findings--regional-divergence-and-pal-timing.html"><span class="toc-title">Regional divergence and PAL timing</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">23</span></a></li>
+<li><a href="book/findings--retail-c-defects-and-memory-hazards.html"><span class="toc-title">Retail C defects and memory hazards</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">24</span></a></li>
+<li><a href="book/findings--gameplay-mechanics-and-puzzles.html"><span class="toc-title">Gameplay mechanics and Puzzle R edge cases</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">25</span></a></li>
+<li><a href="book/findings--dormant-code-and-dev-tools.html"><span class="toc-title">Dormant code and shipped development tools</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">26</span></a></li>
+</ol>
+<p class="toc-part">Appendices</p>
+<ol class="toc-list">
+<li><a href="book/building.html"><span class="toc-title">Building</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">A</span></a></li>
+<li><a href="book/build-identities.html"><span class="toc-title">Build identities</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">B</span></a></li>
+<li><a href="book/names.html"><span class="toc-title">Names and data contracts</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">C</span></a></li>
+<li><a href="book/assembly.html"><span class="toc-title">Assembly inventory</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">D</span></a></li>
+<li><a href="book/kept-constructs.html"><span class="toc-title">Kept compiler constructs</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">E</span></a></li>
+</ol>
+<p class="toc-part">Index</p>
+<ol class="toc-list">
+<li><a href="book/index-symbols.html"><span class="toc-title">Symbol index</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">Idx</span></a></li>
+</ol>
+</nav>
+<section class="verification-ledger prose" aria-label="Verification">
+<h2>Verification</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Axis</th><th>Status</th><th>Measured scope</th></tr></thead>
+<tbody>
+<tr><td>Source matching</td><td class="ledger-status">verified</td><td>13,660 / 13,660 routines; 4,775,048 / 4,775,048 code bytes exact</td></tr>
+<tr><td>Linked-image parity</td><td class="ledger-status">verified</td><td>47 / 47 executables; 18,497,536 / 18,497,536 bytes identical</td></tr>
+<tr><td>Runtime parity</td><td class="ledger-status">verified</td><td>6 / 6 declared scenarios match retail in lockstep (9,750 steps compared)</td></tr>
+<tr><td>Symbol naming</td><td class="ledger-status">complete</td><td>13,660 / 13,660 routines; 894 / 894 data; 96 / 96 types named</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="figures" aria-label="Figures">
+<figure class="plate">
+<a href="assets/progress.png"><img src="assets/progress.png" alt="Matching progress" loading="eager"></a>
+<figcaption><strong>Figure 1:</strong> Matching progress.</figcaption>
+</figure>
+<figure class="plate">
+<a href="assets/naming.png"><img src="assets/naming.png" alt="Symbol naming" loading="lazy"></a>
+<figcaption><strong>Figure 2:</strong> Symbol naming.</figcaption>
+</figure>
+<p class="build-figures">Per-build figures: <a href="assets/builds/usa/progress.png">usa · progress</a> &middot; <a href="assets/builds/japan/progress.png">japan · progress</a> &middot; <a href="assets/builds/europe/progress.png">europe · progress</a> &middot; <a href="assets/builds/usa/naming.png">usa · naming</a> &middot; <a href="assets/builds/japan/naming.png">japan · naming</a> &middot; <a href="assets/builds/europe/naming.png">europe · naming</a></p>
+</section>
+<article class="prose doc-body">
+<h2 id="builds">Builds</h2>
+<p>Each of the three retail releases ships on one mixed-mode CD-ROM (Track 01 <code>MODE2/2352</code> ISO9660 data track plus Tracks 02–12 Red Book CD-DA audio) carrying uncompressed <code>PS-X EXE</code> images loaded at <code>0x80090000</code> behind a <code>0x800</code>-byte header. Japan and North America ship 14 executables each (boot image, <code>MAIN.EXE</code>, <code>DEMO1</code>–<code>DEMO4</code>, <code>TITLE1</code>–<code>TITLE4</code>, <code>MOVIE1</code>–<code>MOVIE4</code>); Europe ships 19 executables by replacing the single <code>MAIN.EXE</code> with a 3D flag-die language selector (<code>MAIN/LANGS.EXE</code>) and five per-language builds (<code>MAIN/UK.EXE</code>, <code>FR.EXE</code>, <code>DE.EXE</code>, <code>IT.EXE</code>, <code>SP.EXE</code>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Retail release</th><th>Serial</th><th>Video</th><th class="align-right">Executables</th><th>Boot executable</th><th>Boot SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>japan</code></td><td>XI [sai] (Japan)</td><td><code>SCPS-10051</code></td><td>NTSC-J (60 Hz)</td><td class="align-right">14</td><td><code>SCPS_100.51</code></td><td class="cell-hash"><code>db787b20a015b382ba9a5441bb4f29314a435640527ca2cfb263048e5724d26d</code></td></tr>
+<tr><td><code>usa</code></td><td>Devil Dice (USA)</td><td><code>SLUS-00672</code></td><td>NTSC-U/C (60 Hz)</td><td class="align-right">14</td><td><code>SLUS_006.72</code></td><td class="cell-hash"><code>68095a21423f3164ae95101e97b8e68967d545cca3521f1fee78b2fb0ea30985</code></td></tr>
+<tr><td><code>europe</code></td><td>Devil Dice (Europe) (En,Fr,De,Es,It)</td><td><code>SCES-01312</code></td><td>PAL (50 Hz)</td><td class="align-right">19</td><td><code>SCES_013.12</code></td><td class="cell-hash"><code>44c6957501e0db6bf34aa4befb31b7377a444ab18ed4e75af2bdcc261765a9e7</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Representative primary images: North America <code>MAIN.EXE</code> (729,088 B, SHA-256 <code>05b0d50a7584352cd068470e6b631c06aa8ca6f946e9ecce078fc3e3f57a2093</code>), Japan <code>MAIN.EXE</code> (700,416 B, SHA-256 <code>9dd824843390c3dfa5e9b9ff5cf2b26d65694dc63259a70eb59323b4254e88e5</code>), and Europe <code>MAIN/UK.EXE</code> (720,896 B, SHA-256 <code>dd00d43a1720a5cd1d8ad84b605c6295328befcbd3f03fcef9ec9e3d620cb9df</code>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Family</th><th>Role</th><th class="align-right">Executables (JP / US / EU)</th><th class="align-right">Representative size (JP / US / EU)</th></tr>
+</thead>
+<tbody>
+<tr><td>Boot (<code>SCPS</code>/<code>SLUS</code>/<code>SCES</code>)</td><td>Low-RAM asset preload, SPU VAB upload, splash screen, initial <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a></td><td class="align-right">1 / 1 / 1</td><td class="align-right">88,064 / 88,064 / 96,256 B</td></tr>
+<tr><td><code>MAIN</code></td><td>Trial, Battle, Wars, 100-stage + 1,000-seed Puzzle, Tutorial, Manual, Options, Memory Card</td><td class="align-right">1 / 1 / 5</td><td class="align-right">700,416 / 729,088 / 720,896 B</td></tr>
+<tr><td><code>MAIN/LANGS</code></td><td>European 3D flag-die language selector writing VRAM <code>{960, 256, 16, 1}</code> handoff word</td><td class="align-right">— / — / 1</td><td class="align-right">— / — / 718,848 B</td></tr>
+<tr><td><code>DEMO1</code>–<code>DEMO4</code></td><td>Four attract-mode gameplay replays (<code>DEMO_NO=1..4</code>)</td><td class="align-right">4 / 4 / 4</td><td class="align-right">733,184 / 731,136 / 690,176 B</td></tr>
+<tr><td><code>TITLE1</code>–<code>TITLE4</code></td><td>Four title-screen MDEC loops (<code>MOVIE_NO=0..3</code>)</td><td class="align-right">4 / 4 / 4</td><td class="align-right">159,744 / 161,792 / 161,792 B</td></tr>
+<tr><td><code>MOVIE1</code>–<code>MOVIE4</code></td><td>Four opening and attract MDEC stream players (<code>MOVIE_NO=0..3</code>)</td><td class="align-right">4 / 4 / 4</td><td class="align-right">159,744 / 163,840 / 161,792 B</td></tr>
+</tbody>
+</table>
+</div>
+<p>Complete SHA-256 digests for all three retail discs, all 12 CD tracks per disc, all 47 executables, and Sony library baseline archives live in <a href="book/build-identities.html">docs/build-identities.md</a>.</p>
+<h2 id="source-composition-and-verification">Source composition and verification</h2>
+<ul>
+<li><strong>Byte-exact reproduction.</strong> All <strong>47 PlayStation executables</strong> across Japan, North America, and Europe relink byte for byte from this source tree with zero prebuilt game objects, zero prebuilt library archives, and zero extracted binary assets.</li>
+<li><strong>Game source composition.</strong> All <strong>175 game and shared C translation units</strong> (<code>src/SLUS/</code> 1, <code>src/shared/</code> 3, <code>src/TITLE/</code> 1, <code>src/MOVIE/</code> 1, <code>src/MAIN/</code> 105, <code>src/DEMO/</code> 64) are period C with zero game assembly units and zero inline <code>asm</code> statements. Shared macro-parameterized code bodies live under <code>src/MAIN/fragments/*.inc</code>, and all fonts, puzzle layouts, credits, localized caption tables, and recorded attract scripts are committed C source with SHA-256 asset manifests. The sole shared assembly unit is SN Systems&#39; <code>2MBYTE.OBJ</code> startup (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>, <a href="book/assembly.html">docs/assembly.md</a>).</li>
+<li><strong>Vendor / runtime libraries.</strong> All <strong>14 linked Sony PlayStation Programmer Tool Runtime Library 4.1</strong> libraries (<code>LIBAPI</code>, <code>LIBC2</code>, <code>LIBCARD</code>, <code>LIBCD</code>, <code>LIBDS</code>, <code>LIBETC</code>, <code>LIBGPU</code>, <code>LIBGS</code>, <code>LIBGTE</code>, <code>LIBPRESS</code>, <code>LIBSND</code>, <code>LIBSPU</code>, and <code>LIBTAP</code>, alongside SN Systems&#39; <code>LIBSN</code> — <strong>214 <code>.c</code> and 123 <code>.s</code> units</strong>) are decompiled under <code>src/lib/</code> and linked from source, including <code>LIBTAP:TAP</code> compiled on Sony NEWS-OS 4.2.1R with <code>cc 2.11</code> emitting ECOFF v1 (<a href="book/building.html">docs/building.md</a>).</li>
+<li><strong>Bounded multi-region runtime verification.</strong> Rebuilt multi-executable chains are verified against unmodified Redump retail discs under deterministic PlayStation hardware emulation across six scenarios: USA Trial gameplay (<code>SLUS</code> → <code>MOVIE1</code> → <code>MAIN</code>), USA Memory Card save write (<code>bu00:BASLUS-00672XI</code>), USA 5-player Multitap Wars mode (<code>LIBTAP</code> 4-slot <code>0x80</code> + Port 2 direct), USA attract chain (<code>SLUS</code> → <code>MOVIE1</code> → <code>DEMO1</code> → <code>MOVIE2</code>), Japan <code>XI [sai]</code> Trial (<code>SCPS</code> → <code>MOVIE1</code> → <code>MAIN</code>, Circle confirm), and Europe PAL 50 Hz language handoff (<code>SCES</code> → <code>MAIN/LANGS</code> → <code>MOVIE1</code> → <code>MAIN/UK</code>, VRAM <code>{960, 256, 16, 1}</code>) — matching original retail images across display, GP0, SPU, CD, and Memory Card planes (<a href="book/building.html#bounded-runtime-verification">docs/building.md</a>).</li>
+<li><strong>What matching means here.</strong> A routine or executable matches when the pinned period tools turn this source into the exact retail bytes. Where the period compiler does not uniquely decide a construct, the source is a reconstruction and descriptive names are chosen here (<a href="book/names.html">docs/names.md</a>, <a href="book/kept-constructs.html">docs/kept-constructs.md</a>).</li>
+<li><strong>Scope.</strong> Only the 47 executables are rebuilt; external disc media (<code>TIM/</code>, <code>DICE/</code>, <code>GRID/</code>, <code>GALLERY/</code>, <code>TMD/</code>, <code>SND/PSYFORP.{VH,VB}</code>, <code>STR/</code>, and Red Book CD-DA tracks 02–12) remain on the retail disc and are documented in <a href="book/formats.html">docs/formats.md</a>.</li>
+</ul>
+<h2 id="architecture">Architecture</h2>
+<p>Devil Dice structures presentation and gameplay as a self-replacing chain of <code>PS-X EXE</code> images linked at <code>0x80090000</code>, keeping a <code>0x80000</code>-byte boot-loaded resident asset arena below the load address (<code>0x80010000</code>–<code>0x8008FFFF</code>) so textures, 3D meshes, and sound banks survive every <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> (<a href="book/program-map.html">docs/program-map.md</a>):</p>
+<ul>
+<li><strong>Resident low-RAM arena and exec chain.</strong> Boot images (<code>SCPS_100.51</code>, <code>SLUS_006.72</code>, <code>SCES_013.12</code>) load <code>PSYFORP.VH</code>, <code>MENU.TMD</code>, <code>DICE.TMD</code>, <code>CAT0.VDF</code>, and shared <code>TIM</code> assets into fixed low-RAM slots (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a>), upload <code>PSYFORP.VB</code> to SPU RAM once, and install the BIOS <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> patch (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c"><code>src/shared/patch.c</code></a>). Downstream executables hot-attach with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/ssinit_h.c#L7"><code>SsInitHot()</code></a> + <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vh.c#L18"><code>SsVabOpenHead()</code></a> + <code>SsVabFakeBody(0)</code>. In Europe, <code>MAIN/LANGS.EXE</code> passes the selected 1-based language ID via offscreen VRAM rectangle <code>{960, 256, 16, 1}</code> (<a href="book/systems--boot-and-exec-chain.html">docs/systems/boot-and-exec-chain.md</a>).</li>
+<li><strong>Board grid, S4 die orientation, and matching.</strong> Up to 100 dice (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L12"><code>DICE_MODEL</code></a> / <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L25"><code>DEMO_DICE_MODEL</code></a>) occupy an up-to-<code>11×11</code> <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L11"><code>CELL</code></a> board (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h"><code>include/dd/board.h</code></a>), with four-digit decimal <code>orientation_code</code>, signed lifecycle states (<code>-4..4</code>), four-connected recursive flood-fill matching, Happy One sweeps, and staggered 5-frame sink updates (<a href="book/systems--board-dice-and-movement.html">docs/systems/board-dice-and-movement.md</a>, <a href="book/systems--matching-chains-and-scoring.html">docs/systems/matching-chains-and-scoring.md</a>).</li>
+<li><strong>3D rendering, MIME animation, and HUD.</strong> Custom Sony Runtime Library GTE (<code>LIBGTE</code>) packet sorters (<code>mesh_packets.c</code>) and in-place <code>CAT0.VDF</code> vertex-morph MIME animation (<code>model_mime.c</code>) submit into double-buffered 1,024-bucket ordering tables and 120,000-byte packet arenas alongside 30-slot score/health popup state machines (<a href="book/systems--rendering-and-vram.html">docs/systems/rendering-and-vram.md</a>, <a href="book/systems--character-mime-animation.html">docs/systems/character-mime-animation.md</a>, <a href="book/systems--hud-effects-and-popups.html">docs/systems/hud-effects-and-popups.md</a>).</li>
+<li><strong>Multitap input, Memory Card saves, and attract replays.</strong> <code>LIBTAP</code> (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libtap/tap.c"><code>src/lib/libtap/tap.c</code></a>, NEWS-OS <code>cc2.11</code>) polls SIO0 at 250 kHz / 1 MHz for 34-byte 4-slot Multitap packets feeding a 50-frame input history ring with Namco NeGcon <code>0x53</code> remapping; Memory Card saves store dual independently checksummed copies of <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a> (1,024 B) and <code>PLAYER_CONFIG[4]</code> (400 B) while preserving USA/EU&#39;s 256-byte static-icon header stack copy; <code>DEMO1</code>–<code>DEMO4</code> retain Shift&#39;s compiled C-source replay recorder (<a href="book/systems--input-and-multitap.html">docs/systems/input-and-multitap.md</a>, <a href="book/systems--memory-card-and-saves.html">docs/systems/memory-card-and-saves.md</a>, <a href="book/systems--attract-replays-and-recorder.html">docs/systems/attract-replays-and-recorder.md</a>).</li>
+<li><strong>Audio, CD-DA, MDEC video, and localization.</strong> A 72-initialized / 82-slot VAB table drives panned SFX and two tracked voice loops beside Red Book CD-DA Tracks 02–12; <code>MOVIE*</code> and <code>TITLE*</code> decode 16-bit and 24-bit <code>.STR</code> streams; Japan renders BIOS Kanji ROM text while USA and Europe link 14-row and 12-row 1bpp bitmap tables preserving USA&#39;s <code>PSYQ=</code> DOS environment residue at byte 18,858 (<a href="book/systems--audio-and-cd-da.html">docs/systems/audio-and-cd-da.md</a>, <a href="book/systems--mdec-movies-and-title.html">docs/systems/mdec-movies-and-title.md</a>, <a href="book/systems--fonts-text-and-localization.html">docs/systems/fonts-text-and-localization.md</a>).</li>
+</ul>
+<h2 id="the-build">The build</h2>
+<p>No original game disc images, executables, or Sony SDK files are committed in the public repository. Supply your own Redump-verified retail executables and pinned period tools/kit libraries, then run <code>sh build.sh</code> to verify every pinned tool, SDK header, and kit archive by SHA-256, compile all 176 game/startup units from source, link all 47 executables, and verify every output SHA-256. Because Sony&#39;s internal Unix library compilers (<code>gcc-2.7.2-sony-lib-4x</code>) and NEWS-OS 4.2.1R <code>cc2.11</code> (<code>LIBTAP:TAP</code>) were not shipped in the retail PsyQ 4.1 kit, standalone <code>build.sh</code> runs in <code>kit-libraries</code> mode against SHA-256-verified PsyQ 4.1 <code>.LIB</code> archives (<code>0</code> stated bytes), while the complete decompiled source for all 14 libraries under <code>src/lib/</code> is verified from source under the full period Unix/DOS compiler recipes:</p>
+<ul>
+<li><strong>Game C:</strong> SN Systems PsyQ 4.1 (<code>CPPPSX</code>, <code>CC1PSX</code> <code>cygnus-2.7.2-970404</code> at <code>-O3 -G8</code> with unsigned <code>char</code>, <code>ASPSX</code> 2.67, <code>DMPSX</code> 3.03).</li>
+<li><strong>Startup and Sony Runtime Libraries:</strong> <code>ASMPSX</code> 2.42 / Unix MIPS <code>as</code>, GCC 2.7.2 (<code>-O2 -G0 -fsigned-char -mmips-as</code>, with <code>-mhard-float</code> for <code>LIBGPU</code>, <code>LIBSPU</code>, <code>LIBGS</code>, <code>LIBSND</code>, and <code>LIBCD:{BIOS,ISO9660,TOC,SYS}</code>), PsyQ 3.5/3.3 DOS for <code>LIBSN</code>, and Sony NEWS-OS 4.2.1R <code>cc2.11</code> (<code>-O2 -G0</code>, ECOFF v1) for <code>LIBTAP:TAP</code>.</li>
+<li><strong>Linker:</strong> <code>PSYLINK.EXE</code> 2.73 (from PsyQ 4.3).</li>
+</ul>
+<p>See <a href="book/building.html">docs/building.md</a> and <a href="book/build-identities.html">docs/build-identities.md</a> for tool digests, linker command files, and library recipes. On GitHub, <code>.github/workflows/verify.yml</code> publishes committed match reports without compiling in CI and skips cleanly on forks.</p>
+<h2 id="layout">Layout</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Path</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/SLUS/</code></td><td>Boot executable (<code>main.c</code>) and <code>SLUS.LNK</code> shared by <code>SCPS_100.51</code>, <code>SLUS_006.72</code>, and <code>SCES_013.12</code>.</td></tr>
+<tr><td><code>src/MAIN/</code></td><td>Main game units (105 <code>.c</code>) organized by subsystem (<code>board/</code>, <code>card/</code>, <code>dice/</code>, <code>font/</code>, <code>fx/</code>, <code>hud/</code>, <code>lang/</code>, <code>menu/</code>, <code>player/</code>, <code>puzzle/</code>, <code>resource/</code>, <code>score/</code>), <code>fragments/*.inc</code>, and <code>MAIN*.LNK</code>.</td></tr>
+<tr><td><code>src/DEMO/</code></td><td>Attract-demo units (64 <code>.c</code>) organized by subsystem (<code>attract/</code>, <code>board/</code>, <code>dice/</code>, <code>hud/</code>, <code>menu/</code>, <code>player/</code>), and <code>DEMO*.LNK</code>.</td></tr>
+<tr><td><code>src/TITLE/</code>, <code>src/MOVIE/</code></td><td>Title-screen (<code>title.c</code>, <code>TITLE.LNK</code>) and movie-player (<code>movie.c</code>, <code>MOVIE.LNK</code>) units (<code>MOVIE_NO=0..3</code>).</td></tr>
+<tr><td><code>src/shared/</code></td><td>Shared <code>cd.c</code>, <code>tim.c</code>, <code>patch.c</code>, <code>str_player.inc</code>, and <code>2MBYTE.OBJ</code> startup <code>2mbyte.s</code>.</td></tr>
+<tr><td><code>src/lib/</code></td><td>Decompiled Sony PlayStation Programmer Tool Runtime Library 4.1 modules (including NEWS-OS <code>cc 2.11</code>-built <code>LIBTAP</code>) and SN Systems&#39; <code>LIBSN</code> across 14 archives (214 <code>.c</code>, 123 <code>.s</code>, 14 <code>.LST</code>).</td></tr>
+<tr><td><code>include/dd/</code></td><td>Game capability, timing, control, locale (<code>include/dd/locale/</code>), demo sequence (<code>demo_config.h</code>), low-RAM slot (<code>tim_slots.h</code>), and domain headers (<code>board.h</code>, <code>card.h</code>, <code>cd.h</code>, <code>cd_api.h</code>, <code>config.h</code>, <code>controls.h</code>, <code>demo.h</code>, <code>dice.h</code>, <code>effects.h</code>, <code>font.h</code>, <code>game_state.h</code>, <code>hud.h</code>, <code>locale.h</code>, <code>main_config.h</code>, <code>manual_text.h</code>, <code>menu_choices.h</code>, <code>menus.h</code>, <code>movie.h</code>, <code>paths.h</code>, <code>player.h</code>, <code>resource.h</code>, <code>sound.h</code>, <code>state.h</code>, <code>timing.h</code>).</td></tr>
+<tr><td><code>include/psyq/</code></td><td>Internal Sony PlayStation Programmer Tool Runtime Library 4.1 and hardware-register headers (<code>psx_hw.h</code>, <code>api_int.h</code>, <code>etc_int.h</code>, <code>libgs_int.h</code>, <code>spu_int.h</code>, <code>snd_int.h</code>, <code>kernel_call.h</code>, <code>gtereg_gas.h</code>).</td></tr>
+<tr><td><code>config/</code></td><td>Build tables, toolchain recipes, verification configuration, and per-executable match reports.</td></tr>
+<tr><td><code>assets/</code></td><td>Redrawn PC-98 style pixel-art regional covers; live progress and naming charts live on the <code>pages</code> branch.</td></tr>
+<tr><td><code>docs/</code></td><td>Technical monograph and 17 subsystem chapters indexed below.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="documents">Documents</h2>
+<ul>
+<li><a href="https://virtualonno.github.io/ddice/">Online documentation</a>: full technical monograph, 19 native vector diagrams, and progress charts rendered as a static site.</li>
+<li><a href="book/program-map.html">docs/program-map.md</a>: 47-executable program map, low-RAM arena, source ownership ledger, and 17-chapter index.</li>
+<li><a href="book/building.html">docs/building.md</a>: toolchain, <code>build.sh</code> verification workflow, PsyQ 4.1 vs. NEWS-OS <code>cc2.11</code> recipes, and bounded multi-region runtime proof.</li>
+<li><a href="book/build-identities.html">docs/build-identities.md</a>: complete SHA-256 registry for all three discs, CD tracks, 47 executables, and library baselines.</li>
+<li><a href="book/formats.html">docs/formats.md</a>: low-RAM asset map, dual-copy 8 KiB Memory Card save format (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L669"><code>CARD_HEADER</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a>), attract replays, bitmap fonts, and VRAM language handoff.</li>
+<li><a href="book/names.html">docs/names.md</a>: canonical record vocabulary, naming rules, and symbol index anchors.</li>
+<li><a href="book/history.html">docs/history.md</a>: release chronology and regional timing, content, and engine-lineage deltas across Japan, North America, and Europe.</li>
+<li><a href="book/kept-constructs.html">docs/kept-constructs.md</a>: compiler- and linker-required constructs empirically verified under GCC 2.7.2 and <code>PSYLINK</code> 2.73.</li>
+<li><a href="book/assembly.html">docs/assembly.md</a>: provenance inventory of <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a> and the 14 Sony Runtime Library 4.1 / SN Systems <code>LIBSN</code> families.</li>
+<li><a href="book/findings.html">docs/findings.md</a>: index of 33 source- and media-verified preservation findings—accompanied by six live PlayStation visual evidence plates—organized across five structured dossiers under <code>docs/findings/</code>.</li>
+<li><a href="https://github.com/virtualonno/ddice/tree/master/docs/systems">docs/systems/</a>: 17 subsystem chapters indexed in <a href="book/program-map.html#source-tree-and-chapter-map">docs/program-map.md</a>.</li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>Original software: <strong>Devil Dice</strong> (<em>XI [sai]</em>) © 1998 Shift, published by Sony Computer Entertainment and THQ. No retail disc images, executables, or Sony PlayStation SDK headers/binaries are committed in the public release; the cover images in <code>assets/</code> are redrawn PC-98 style pixel art, not scans or downsampled photographs of retail box art.</p>
+<p>The material authored here (reconstructed source text, names, comments, documentation, and build configuration) is licensed under both the Viral Public License (<a href="https://github.com/virtualonno/ddice/blob/master/LICENSE-VPL">LICENSE-VPL</a>) and the Source Seppuku License (<a href="https://github.com/virtualonno/ddice/blob/master/LICENSE-SSL">LICENSE-SSL</a>). That grant covers only what is authored here; the original software and Sony&#39;s PlayStation SDK remain their respective owners&#39;.</p>
+</article>
+</main>
+</body>
+</html>

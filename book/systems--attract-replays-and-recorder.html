@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attract-mode replays and recorder | Devil Dice Technical Reference</title>
+<meta name="description" content="The attract executable is a compiled input-and-spawn trace wrapped in the normal board/die renderer, not a movie file.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--attract-replays-and-recorder.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--attract-replays-and-recorder.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Attract-mode replays and recorder | Devil Dice Technical Reference">
+<meta property="og:description" content="The attract executable is a compiled input-and-spawn trace wrapped in the normal board/die renderer, not a movie file.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Attract-mode replays and recorder | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The attract executable is a compiled input-and-spawn trace wrapped in the normal board/die renderer, not a movie file.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Attract-mode replays and recorder","description":"The attract executable is a compiled input-and-spawn trace wrapped in the normal board/die renderer, not a movie file.","url":"https://virtualonno.github.io/ddice/book/systems--attract-replays-and-recorder.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Attract-mode replays and recorder","item":"https://virtualonno.github.io/ddice/book/systems--attract-replays-and-recorder.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 20. Attract-mode replays and recorder</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 20</p>
+<h1 id="attract-mode-replays-and-recorder">Attract-mode replays and recorder</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;20.&quot;;">
+<p>The attract executable is a compiled input-and-spawn trace wrapped in the normal board/die renderer, not a movie file. DEMO1–4 use standalone DEMO objects; PAL DEMO1–4_EU use MAIN-tree code with <code>DD_PAL_ATTRACT</code> and separate PAL recording arrays.</p>
+<h2 id="executable-families">Executable families</h2>
+<p><code>DEMO1</code> through <code>DEMO4</code> are standalone attract executables linked by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a>. The PAL Europe variants use <code>DEMO_EU.LNK</code> and compile the MAIN-tree attract configuration with <code>DD_PAL_ATTRACT</code>; they are not simply the NTSC images with a video-mode bit changed. The selector in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a> takes <code>MOVIE_NO % 4</code> and loads the corresponding demo image after the attract movie.</p>
+<p>DEMO&#39;s board, die model, display, popup, player animation, and mode dispatch files preserve the older snapshot. PAL attract reuses the MAIN naming and many shared implementations but keeps the attract recording and timing branches. This explains why a DEMO symbol can have a MAIN twin while the object manifests still differ.</p>
+<h2 id="recorded-input-and-spawns">Recorded input and spawns</h2>
+<p><code>recording.c</code> holds the NTSC 60 Hz pad arrays and <code>recording_pal.c</code> holds freshly recorded PAL 50 Hz arrays. <code>replay_events.c</code> decodes event boundaries and <code>replay_state.c</code> advances the playback state. Pad scripts are consumed as synthetic history words; spawn scripts are <code>DEMO_RECORDED_SPAWN { int frame, x, y, value; }</code> records that place a die at a fixed frame and orientation. The built-in recorder remains linked: <code>scr_pad</code>, <code>scr_gen_*</code>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/replay_events.c#L200"><code>demo_save_recording</code></a> can capture and write recordings, but retail attract playback uses the compiled arrays.</p>
+<p>The recording object manifests retain post-sentinel dead tails. A sentinel ends the active script, but the array storage and the routines after the sentinel remain linked, so an image-size or symbol-table investigation must not interpret every tail entry as a played frame.</p>
+<h2 id="playback-transaction">Playback transaction</h2>
+<p>Attract setup initializes the board, players, and replay state, then each frame lets <code>replay_events.c</code> inject pad and spawn events before normal <code>update_*</code> routines. A recorded player still passes through <code>input_history.c</code>, movement, rider transfer, die rolls, matching, and popup dispatch. If no scripted event is present, the DEMO CPU/idle path can produce a fallback input. <code>recording_pal.c</code> is not resampled from NTSC: its frames are at the PAL cadence.</p>
+<p>The movie/title executable chooses the demo image only after the STR loop returns. <code>DEMO</code> then runs its own menu/restart and replay state. The divergence is architectural: MAIN gameplay and DEMO attract each own their source copies where behavior differs, while identical files may be linked/shared by command file order.</p>
+<p>A replay is a deterministic source-level input/spawn stream. The PAL arrays, standalone DEMO manifests, sentinel tails, and older state files are all part of the retail architecture.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a>, <code>DEMO_EU.LNK</code></td><td>object manifests</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/recording.c"><code>src/DEMO/attract/recording.c</code></a>, <code>recording_pal.c</code></td><td>NTSC/PAL scripts and recorder</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/replay_events.c"><code>src/DEMO/attract/replay_events.c</code></a>, <code>replay_state.c</code></td><td>playback state</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/demo.h"><code>include/dd/demo.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/demo.h#L18"><code>DEMO_RECORDED_SPAWN</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/board/ai_pursuit.c"><code>src/DEMO/board/ai_pursuit.c</code></a>, <code>input_history.c</code></td><td>fallback input paths</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a></td><td>demo executable selection</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--fonts-text-and-localization.html">&larr; 19. Font engines, Kanji ROM, and localization</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="findings.html">21. Preservation findings &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

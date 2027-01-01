@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character MIME vertex-morph animation | Devil Dice Technical Reference</title>
+<meta name="description" content="Character poses are in-place vertex morphs. model_parse.c maps the resident TMD, model_mime.c selects and blends CAT0 VDF differences...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--character-mime-animation.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--character-mime-animation.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Character MIME vertex-morph animation | Devil Dice Technical Reference">
+<meta property="og:description" content="Character poses are in-place vertex morphs. model_parse.c maps the resident TMD, model_mime.c selects and blends CAT0 VDF differences...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Character MIME vertex-morph animation | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Character poses are in-place vertex morphs. model_parse.c maps the resident TMD, model_mime.c selects and blends CAT0 VDF differences...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Character MIME vertex-morph animation","description":"Character poses are in-place vertex morphs. model_parse.c maps the resident TMD, model_mime.c selects and blends CAT0 VDF differences...","url":"https://virtualonno.github.io/ddice/book/systems--character-mime-animation.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Character MIME vertex-morph animation","item":"https://virtualonno.github.io/ddice/book/systems--character-mime-animation.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 7. Character MIME vertex-morph animation</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 7</p>
+<h1 id="character-mime-vertex-morph-animation">Character MIME vertex-morph animation</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;7.&quot;;">
+<p>Character poses are in-place vertex morphs. <code>model_parse.c</code> maps the resident TMD, <code>model_mime.c</code> selects and blends CAT0 VDF differences, <code>fragments/face_scene.inc</code> advances the packed animation state, and <code>model_restore.c</code> restores base vertices before the next owner uses the shared scratch.</p>
+<h2 id="tmdvdf-memory-contract">TMD/VDF memory contract</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a> puts <code>TMD_DICE_ADDR</code> at <code>0x80024000</code>, <code>MIME_VERTEX_SCRATCH_ADDR</code> at <code>0x8002d000</code>, and <code>VDF_CAT0_ADDR</code> at <code>0x80036000</code>. <code>model_parse.c</code> maps the TMD objects and stores the base vertex pointers. <code>model_mime.c</code> reads VDF channels from CAT0, applies weighted vertex differences into <code>MIME_VERTEX_SCRATCH_ADDR</code>, and links the resulting vertices into the current player model. The same scratch is reused for the other player and for menu faces, so it is a frame-local working area.</p>
+<p>The animation selector is <code>PLAYER_STATE.animation</code>, a base-1000 packed value. <code>fragments/face_scene.inc</code> decodes <code>channel = animation / 1000 - 1</code> and <code>remaining = animation % 1000</code>. An assignment <code>(channel + 1) * 1000 + ticks</code> therefore selects one VDF channel and a countdown. When <code>remaining</code> expires, <code>face_scene</code> chooses the next action and <code>model_restore.c</code> returns the vertices to their base coordinates before a new morph is applied.</p>
+<h2 id="pose-channels">Pose channels</h2>
+<p>The active face-scene code treats channels 7 through 12 as idle pulse poses, channel 13 as a spin/score reaction, and channels 17, 18, 20, and 21 as held poses. Channels 15 and 21 are used by periodic mime filters; victory and eliminated scenes select their own cheer/death channels and hold them with a long tick count. Idle pulses use <code>ginfo.frame</code> phases, including a 144-frame half-cycle for channel 15 and a <code>ginfo.frame % 1000 &lt; 80</code> window for channel 21. Menu face scenes use the same packed state but select menu-specific channels and camera transitions.</p>
+<p><code>player_actions.c</code> selects walk, push, roll, reaction, and result actions. The action layer does not copy a complete mesh for each pose; it changes the channel/tick state, applies VDF deltas, and relies on restoration. <code>model_restore.c</code> is therefore semantically necessary after a draw or an exit from the face scene, not an optional cleanup.</p>
+<h2 id="render-boundary">Render boundary</h2>
+<p><code>model_parse.c</code> and <code>model_mime.c</code> feed the standard <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/objt2.c#L74"><code>GsSortObject4()</code></a>/mesh packet path. The current vertices can be rendered by more than one object before restoration, which is why the code stores base coordinates and restores them explicitly. DEMO&#39;s <code>player_animation.c</code> provides an older action wrapper around the same general TMD/VDF idea, but its source ownership and packet path are separate.</p>
+<p>MIME is a shared-vertex, base-1000 channel machine: TMD supplies the base, CAT0 VDF supplies deltas, <code>0x8002d000</code> and <code>0x80036000</code> supply the working memory, and <code>model_restore.c</code> closes every pose boundary.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a></td><td><code>MIME_VERTEX_SCRATCH_ADDR</code>, <code>VDF_CAT0_ADDR</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/model_parse.c"><code>src/MAIN/dice/model_parse.c</code></a></td><td>TMD mapping and base vertices</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/model_mime.c"><code>src/MAIN/dice/model_mime.c</code></a></td><td>VDF selection/blending</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/model_restore.c"><code>src/MAIN/dice/model_restore.c</code></a></td><td>vertex restoration</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/face_scene.inc"><code>src/MAIN/fragments/face_scene.inc</code></a>, <code>player_actions.c</code></td><td>animation packing and action channels</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/player/player_animation.c"><code>src/DEMO/player/player_animation.c</code></a></td><td>DEMO wrapper</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--rendering-and-vram.html">&larr; 6. 3D scene rendering, camera, and VRAM layout</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--audio-and-cd-da.html">8. Resident VAB sound effects and Red Book CD-DA &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

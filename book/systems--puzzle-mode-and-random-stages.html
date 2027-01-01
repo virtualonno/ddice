@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle mode and seeded random stages | Devil Dice Technical Reference</title>
+<meta name="description" content="Puzzle mode contains ten source files of ten hand-authored stages, five additional builders that are not selected by the normal numbered dispatcher...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--puzzle-mode-and-random-stages.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--puzzle-mode-and-random-stages.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Puzzle mode and seeded random stages | Devil Dice Technical Reference">
+<meta property="og:description" content="Puzzle mode contains ten source files of ten hand-authored stages, five additional builders that are not selected by the normal numbered dispatcher...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Puzzle mode and seeded random stages | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Puzzle mode contains ten source files of ten hand-authored stages, five additional builders that are not selected by the normal numbered dispatcher...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Puzzle mode and seeded random stages","description":"Puzzle mode contains ten source files of ten hand-authored stages, five additional builders that are not selected by the normal numbered dispatcher...","url":"https://virtualonno.github.io/ddice/book/systems--puzzle-mode-and-random-stages.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Puzzle mode and seeded random stages","item":"https://virtualonno.github.io/ddice/book/systems--puzzle-mode-and-random-stages.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 15. Puzzle mode and seeded random stages</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 15</p>
+<h1 id="puzzle-mode-and-seeded-random-stages">Puzzle mode and seeded random stages</h1>
+</header>
+<section class="chapter-lead">
+<p>Puzzle mode contains ten source files of ten hand-authored stages, five additional builders that are not selected by the normal numbered dispatcher, and a deterministic negative-stage generator. The same board routines place dice, block cells, select a start, and consume steps; <code>DISPLAY_STATE.packed</code> persists four two-bit statuses per byte for all 1000 random seeds.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#numbered-stages">Numbered stages</a></li>
+<li><a href="#negative-stage-generator">Negative-stage generator</a></li>
+<li><a href="#persisted-two-bit-status">Persisted two-bit status</a></li>
+<li><a href="#unlock-boundary-discrepancy">Unlock boundary discrepancy</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;15.&quot;;">
+<h2 id="numbered-stages">Numbered stages</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c#L270"><code>initialize_puzzle_stage()</code></a> clears all board cells, deactivates every pool die, and sets <code>ginfo.dice_count</code> to zero. Positive stages dispatch by <code>(stage - 1) / 10</code> to <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_stages.c#L8"><code>setup_puzzle_stages_1_to_10()</code></a> through <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_stages.c#L1092"><code>setup_puzzle_stages_91_to_100()</code></a>. The argument is <code>stage % 10</code>, so remainder zero selects the tenth member of each decade. Each builder is literal source data: <code>place_puzzle_stage_die(x,y,orientation,kind)</code> writes an orientation and model type, <code>block_empty_board_cell()</code> writes the blocker value 4 only when no die occupies the cell, <code>set_puzzle_player_start_and_steps()</code> calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L207"><code>reset_player_at_board_cell()</code></a> and stores the step par in <code>mode_counters[7]</code>, and <code>set_effect_selection_goal()</code> sets the requested effect target.</p>
+<p>The 100 stages are not generated from a common template. Their layouts encode open-cell predicates, explicit blockers, S4 orientations such as <code>3120</code> and <code>2310</code>, and model types 5 through 9. The source also contains <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_stages.c#L1208"><code>setup_puzzle_stages_101_to_105()</code></a>: these five fixed builders are outside the normal <code>switch</code> cases. Their turn limits are exactly 8, 14, 20, 11, and 20. Falling through the numbered dispatcher does not automatically make these five stages reachable.</p>
+<p>For positive stages the theme is <code>(ginfo.stage - 1) / 10 + 9</code>, so each decade maps to a board theme. The camera centers on the placed dice through <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c#L119"><code>center_puzzle_camera_on_dice()</code></a>; stage zero is a special one-die setup with 20 steps and the fixed camera center.</p>
+<h2 id="negative-stage-generator">Negative-stage generator</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c#L270"><code>initialize_puzzle_stage()</code></a> calls <code>generate_random_puzzle_stage(-stage)</code> for a negative stage, so the displayed stage <code>-1</code> seeds <code>srand(1)</code> and <code>-1000</code> seeds <code>srand(1000)</code>. The generator clears the board, blocks every border and the two-cell edge strip with the same predicate used by the early hand-authored layouts, then runs <code>player_config-&gt;initial_dice</code> iterations. Each iteration chooses <code>x = rand() % (width - 2) + 1</code> and <code>y = rand() % (depth - 2) + 1</code>, chooses a die step value of 5 or a value from 5 through 8, and calls <code>place_puzzle_stage_die()</code> with <code>random_resource_orientation(0)</code>. If the selected cell is occupied, it decrements the loop counter and retries, preserving the requested dice count.</p>
+<p>The special branch <code>if (i == 0 &amp;&amp; stage % 10 == 0)</code> raises the non-5 step range to 6 through 9 for every tenth seed. After the final placement, the source calls <code>set_puzzle_player_start_and_steps(x, y, 20)</code> using the last attempted coordinates and <code>set_effect_selection_goal(i, i, 0)</code> with the loop counter. This is why the random stage&#39;s start and goal are not a separate random draw; they inherit the generator&#39;s final locals.</p>
+<p>The visible code maps the random index to an AAA–JJJ code in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c#L208"><code>draw_puzzle_stage_code_and_status()</code></a>: stage 1 is AAA, stage 2 is AAB, and the decimal digits are translated 0–9 to A–J. <code>SELECT</code>/stage-selection code can return to <code>-1</code>; decrementing from a negative stage is accepted while <code>ginfo.stage &gt;= -999</code>, so stage selection can reach <code>-1000</code> but the result auto-advance in <code>game_mode_dispatch.c</code> clamps below <code>-999</code> back to <code>-999</code>. That is the <code>-999</code> auto-advance bug.</p>
+<h2 id="persisted-two-bit-status">Persisted two-bit status</h2>
+<p><code>DISPLAY_STATE.packed[256]</code> starts at byte offset 416 in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a>. <code>get_puzzle_status(id)</code> negates the requested random ID, selects byte <code>(id - 1) / 4</code>, shifts by 0, 2, 4, or 6 depending on the stage within the group, and masks two bits. Status values are:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Value</th><th>Meaning in result/UI</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td>uncleared</td></tr>
+<tr><td class="align-right">1</td><td>cleared</td></tr>
+<tr><td class="align-right">2</td><td>cleared with the face-6 condition</td></tr>
+<tr><td class="align-right">3</td><td>face-6 condition plus at least five steps left</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc#L50"><code>set_puzzle_status()</code></a> reconstructs all four two-bit fields in the affected byte and writes <code>(bits[3] &lt;&lt; 6) + (bits[2] &lt;&lt; 4) + (bits[1] &lt;&lt; 2) + bits[0]</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc#L21"><code>clear_puzzle_progress_flags()</code></a> zeros the 250 bytes that cover the 1000 statuses. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc#L69"><code>count_puzzles_above_status()</code></a> deliberately treats status 1, 2, and 3 differently for the save title and progression particles.</p>
+<figure class="diagram-figure dsl-bitfield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 155" width="710" height="155" role="img" aria-label="Packed Puzzle status byte">
+<defs>
+<pattern id="bf-hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Packed Puzzle status byte (8-bit, little-endian)</text>
+<rect x="523.5" y="54" width="168.5" height="40" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="525.5" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">1</text>
+<text x="690" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">0</text>
+<text x="607.8" y="77" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">1</text>
+<rect x="355" y="54" width="168.5" height="40" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="357" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">3</text>
+<text x="521.5" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">2</text>
+<text x="439.3" y="71.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">stage 4k+2</text>
+<text x="439.3" y="83.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">same grade enum</text>
+<rect x="186.5" y="54" width="168.5" height="40" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="188.5" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">5</text>
+<text x="353" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">4</text>
+<text x="270.8" y="71.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">stage 4k+3</text>
+<text x="270.8" y="83.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">same grade enum</text>
+<rect x="18" y="54" width="168.5" height="40" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">7</text>
+<text x="184.5" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">6</text>
+<text x="102.3" y="71.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">stage 4k+4</text>
+<text x="102.3" y="83.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">same grade enum</text>
+<line x1="607.8" y1="94" x2="607.8" y2="106" stroke="#555555" stroke-width="0.8"/>
+<rect x="514.5" y="106" width="177.5" height="31" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="520.5" y="117.5" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">[1] bits 1..0: stage 4k+1 (0 uncleared,</text>
+<text x="520.5" y="129" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">1 cleared, 2 face6, 3 face6 plus 5)</text>
+</svg>
+</div>
+<figcaption><strong>Figure 15.1:</strong> Four stages share one byte, with two bits per stage.</figcaption>
+</figure>
+<h2 id="unlock-boundary-discrepancy">Unlock boundary discrepancy</h2>
+<p>The decade unlock test is not uniform across lineage. MAIN&#39;s <code>game_mode_dispatch.c</code> uses the normal numbered-stage boundary that exposes the next decade when the previous stage condition has reached 91; the older DEMO copy preserves the <code>&lt; 90</code> comparison in its stage-advance path. The difference is source architecture, not a random-stage rule: random stages are still represented by negative <code>ginfo.stage</code> values and use <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc#L31"><code>get_puzzle_status()</code></a>.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c#L270"><code>initialize_puzzle_stage()</code></a> assigns a random theme with <code>rand() % 20</code> after generation. Because <code>generate_random_puzzle_stage()</code> calls <code>srand(stage)</code>, this theme is deterministic for the seed until subsequent gameplay consumes the random stream. The generator&#39;s open-cell test excludes the border-adjacent cells chosen by the range in the same way as the source, so a retry can be required even though the arithmetic appears to choose an interior coordinate.</p>
+<p>Puzzle progress is not a single 100-stage table: it is 100 literal stages, five source-defined extras, and 1000 negative seeds with a two-bit persistent grade. The dispatch boundary, status packing, and <code>-999</code> clamp must be documented separately because they are separate source behaviors.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_stages.c"><code>src/MAIN/puzzle/puzzle_stages.c</code></a></td><td>ten decade builders and stage 101–105 builders</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c"><code>src/MAIN/board/stage_editor.c</code></a></td><td><code>generate_random_puzzle_stage()</code>, stage code and selection</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc"><code>src/MAIN/fragments/progress_flags.inc</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc#L31"><code>get_puzzle_status()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/progress_flags.inc#L50"><code>set_puzzle_status()</code></a>, packed fields</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_control.c"><code>src/MAIN/puzzle/puzzle_control.c</code></a>, <code>puzzle_projection.c</code></td><td>steps and movement</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/game_mode_dispatch.c"><code>src/MAIN/menu/game_mode_dispatch.c</code></a></td><td>stage unlock and auto-advance clamp</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a></td><td><code>DISPLAY_STATE.packed</code>, <code>PLAYER_STATE.mode_counters</code></td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--game-modes-and-spawning.html">&larr; 14. Mode rules, die spawning, and difficulty tables</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--cpu-opponents.html">16. Computer opponent heuristics &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

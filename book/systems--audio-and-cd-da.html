@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resident VAB sound effects and Red Book CD-DA | Devil Dice Technical Reference</title>
+<meta name="description" content="Effects and voices use a resident PsyQ VAB; music uses Red Book CD-DA.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--audio-and-cd-da.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--audio-and-cd-da.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Resident VAB sound effects and Red Book CD-DA | Devil Dice Technical Reference">
+<meta property="og:description" content="Effects and voices use a resident PsyQ VAB; music uses Red Book CD-DA.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resident VAB sound effects and Red Book CD-DA | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Effects and voices use a resident PsyQ VAB; music uses Red Book CD-DA.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Resident VAB sound effects and Red Book CD-DA","description":"Effects and voices use a resident PsyQ VAB; music uses Red Book CD-DA.","url":"https://virtualonno.github.io/ddice/book/systems--audio-and-cd-da.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Resident VAB sound effects and Red Book CD-DA","item":"https://virtualonno.github.io/ddice/book/systems--audio-and-cd-da.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 8. Resident VAB sound effects and Red Book CD-DA</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 8</p>
+<h1 id="resident-vab-sound-effects-and-red-book-cd-da">Resident VAB sound effects and Red Book CD-DA</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;8.&quot;;">
+<p>Effects and voices use a resident PsyQ VAB; music uses Red Book CD-DA. <code>sound_loop.c</code> performs VAB lookup, player-dependent pitch, screen-space panning, tracked die voices, and loop muting, while <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a> selects tracks and retries the BIOS CD commands.</p>
+<h2 id="vab-and-parameter-table">VAB and parameter table</h2>
+<p>The boot image loads <code>PSYFORP.VH</code> at <code>SPU_VAB_HEAD_ADDR</code> (<code>0x80010000</code>) and stages <code>PSYFORP.VB</code> at <code>SPU_VAB_BODY_STAGE_ADDR</code> (<code>0x80175000</code>) before <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vtb.c#L12"><code>SsVabTransBody()</code></a>. MAIN calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vh.c#L18"><code>SsVabOpenHead()</code></a> on the resident header and <code>SsVabFakeBody(0)</code>, so downstream images do not upload the sample body again.</p>
+<p><code>sound_parameters[82]</code> contains 72 explicit <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/sound.h#L9"><code>SOUND_PARAMETER</code></a> records across programs 0 through 6: program 0 has 10 tones, program 1 has 15, program 2 has 11, program 3 has 12, program 4 has 6, program 5 has 9, and program 6 has 9. Entries 72–81 are implicit zero records from the C initializer. The lookup fields are program, tone, note, and fine tuning.</p>
+<p><code>play_demo_sound_at_player()</code> treats pitch 99 as a sentinel for player-indexed variation: player 0 adds 0 semitones, player 1 adds 2, player 2 subtracts 2, player 3 adds 1, and player 4 subtracts 4. It also adds 10 to both left and right volume before clamping. Other pitch values are used directly. <code>play_demo_sound_effect()</code> uses the same VAB record without screen panning.</p>
+<h2 id="spatial-and-tracked-voices">Spatial and tracked voices</h2>
+<p>For a player, <code>get_player_screen_x()/10</code> is <code>pan</code>, <code>get_player_screen_y()/8</code> is <code>depth</code>, left is <code>volume + depth - pan</code>, and right is <code>pan + volume + depth</code>, both clamped to <code>base + 32</code>. Die voices derive the same pan/depth from the projected board cell corners. <code>sound_voices[100][2]</code> tracks sound ID and SPU voice for up to 100 die slots. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c#L174"><code>play_tracked_sound_at_die_position()</code></a> records both; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c#L195"><code>stop_tracked_die_sound()</code></a> keys off the voice unless it is the score-loop voice.</p>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">pan:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="floor(screen_x / 10)"><mrow><mo>⌊</mo><mfrac><msub><mi>screen</mi><mi>x</mi></msub><mn>10</mn></mfrac><mo>⌋</mo></mrow></math></div>
+<div class="math-row"><span class="math-label">depth:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="floor(screen_y / 8)"><mrow><mo>⌊</mo><mfrac><msub><mi>screen</mi><mi>y</mi></msub><mn>8</mn></mfrac><mo>⌋</mo></mrow></math></div>
+<div class="math-row"><span class="math-label">left:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="base + depth - pan + boost"><mrow><mrow><mrow><mi>base</mi><mo>+</mo><mi>depth</mi></mrow><mo>−</mo><mi>pan</mi></mrow><mo>+</mo><mi>boost</mi></mrow></math></div>
+<div class="math-row"><span class="math-label">right:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="base + depth + pan + boost"><mrow><mrow><mrow><mi>base</mi><mo>+</mo><mi>depth</mi></mrow><mo>+</mo><mi>pan</mi></mrow><mo>+</mo><mi>boost</mi></mrow></math></div>
+<div class="math-row"><span class="math-label">player_pitch:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="pitch + player_offset"><mrow><mi>pitch</mi><mo>+</mo><msub><mi>player</mi><mi>offset</mi></msub></mrow></math></div>
+</div>
+<p><code>sound_loop.c</code> owns two <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/sound.h#L5"><code>SOUND_LOOP</code></a> records. Loop 0 is the score loop and loop 1 is the secondary loop. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c#L229"><code>restart_score_sound_loop()</code></a> starts sound 12 at <code>ginfo.sound_volume / 3</code>; any <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/ut_key.c#L9"><code>SsUtKeyOn()</code></a> returning the loop voice restarts that loop rather than treating it as an ordinary die voice. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c#L246"><code>mute_sound_loops_and_die_voices()</code></a> sets both loop voices and all 100 tracked voice volumes to zero. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c#L253"><code>restore_sound_loop_and_die_volumes()</code></a> restores loop volume to one-third and live die voices to one-half.</p>
+<h2 id="cd-da">CD-DA</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a> maintains <code>disk_type</code>, <code>toc_count</code>, <code>disc_mode</code>, and the two-entry <code>cd_tracks</code> array. <code>cd_play(track)</code> writes the track and terminator to <code>cd_tracks</code>, calls <code>CdPlay(2, ...)</code> for a nonzero track, and sets CD volume to <code>ginfo.cd_volume</code>; track zero pauses/mutes by calling <code>CdPlay(0, ...)</code> and <code>cd_set_vol(0)</code>. The gameplay table uses tracks 2–12, while <code>PLAYER_CONFIG.alt_bgm_track</code> is initialized to 13 but is not selected by the normal <code>cd_play()</code> table.</p>
+<p>Trial warning logic in <code>trial_modes.c</code> switches to track 7 when <code>ginfo.dice_count - count_dice_in_state(-1)</code> reaches <code>player_config-&gt;object_count - 5</code>. It restores the prior <code>ginfo.cd_status</code> only when the count falls below <code>object_count - 9</code>. These two thresholds are deliberately different, producing hysteresis. <code>cd_disk_check()</code> has the source-preserved serial search/retry behavior documented in the boot chapter.</p>
+<p>VAB records, player pitch, screen panning, die voice ownership, and CD-DA track state are separate layers. Muting a loop does not stop the die table, and selecting a music track does not reload the VAB body.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a></td><td>VAB staging/upload</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c"><code>src/MAIN/hud/sound_loop.c</code></a></td><td>sound table, panning, pitch, loops, tracked voices</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/sound.h"><code>include/dd/sound.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/sound.h#L9"><code>SOUND_PARAMETER</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a></td><td><code>cd_play()</code>, CD mode and disc check</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c"><code>src/MAIN/puzzle/trial_modes.c</code></a></td><td>danger-music thresholds</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--character-mime-animation.html">&larr; 7. Character MIME vertex-morph animation</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--mdec-movies-and-title.html">9. MDEC movie and title stream players &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

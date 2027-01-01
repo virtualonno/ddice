@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board grid, die orientation, and player movement | Devil Dice Technical Reference</title>
+<meta name="description" content="The board is a bounded array of CELL records, while the visible board is a centered 3-D grid whose dice remain in an older positive-coordinate local space.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--board-dice-and-movement.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--board-dice-and-movement.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Board grid, die orientation, and player movement | Devil Dice Technical Reference">
+<meta property="og:description" content="The board is a bounded array of CELL records, while the visible board is a centered 3-D grid whose dice remain in an older positive-coordinate local space.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Board grid, die orientation, and player movement | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The board is a bounded array of CELL records, while the visible board is a centered 3-D grid whose dice remain in an older positive-coordinate local space.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Board grid, die orientation, and player movement","description":"The board is a bounded array of CELL records, while the visible board is a centered 3-D grid whose dice remain in an older positive-coordinate local space.","url":"https://virtualonno.github.io/ddice/book/systems--board-dice-and-movement.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Board grid, die orientation, and player movement","item":"https://virtualonno.github.io/ddice/book/systems--board-dice-and-movement.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 12. Board grid, die orientation, and player movement</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 12</p>
+<h1 id="board-grid-die-orientation-and-player-movement">Board grid, die orientation, and player movement</h1>
+</header>
+<section class="chapter-lead">
+<p>The board is a bounded array of <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L11"><code>CELL</code></a> records, while the visible board is a centered 3-D grid whose dice remain in an older positive-coordinate local space. A die&#39;s packed orientation, model selector, signed lifecycle state, and owner are updated together: input can roll a ridden die, push a ground die, propagate an ice slide, or step off a height transition.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#board-records-and-coordinate-spaces">Board records and coordinate spaces</a></li>
+<li><a href="#main-and-demo-die-records">Main and DEMO die records</a></li>
+<li><a href="#s4-orientation-codes">S4 orientation codes</a></li>
+<li><a href="#signed-die-states">Signed die states</a></li>
+<li><a href="#roll-kinematics-and-model-types">Roll kinematics and model types</a></li>
+<li><a href="#input-thresholds-and-rider-rules">Input thresholds and rider rules</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;12.&quot;;">
+<h2 id="board-records-and-coordinate-spaces">Board records and coordinate spaces</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h"><code>include/dd/board.h</code></a> defines the exact cell record:</p>
+<pre class="listing"><code class="language-c">struct CELL {
+    int value, dice;
+    SVECTOR vertices[4];
+    POLY_F4 small;
+    union { POLY_F4 large; POLY_FT4 textured; } surface;
+    int depth;
+};
+</code></pre>
+<p><code>value</code> is the packed die orientation, or a marker such as zero for an open cell, four for a puzzle blocker, and a negative value while a match is marked. <code>dice</code> is the pool index or <code>-1</code>. <code>vertices</code> are the four world-space corners projected by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L29"><code>project_board_cells()</code></a>. <code>small</code>, <code>surface</code>, and <code>depth</code> are render caches; the union is selected by <code>player_config-&gt;theme</code>.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L281"><code>init_board_geometry_and_theme()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c"><code>src/MAIN/hud/display.c</code></a> centers the grid. For cell <code>(x,y)</code> and active dimensions <code>(width,height)</code> it first computes:</p>
+<pre class="listing"><code class="language-text">xx = x * 1060 - width  * 530
+zz = y * 1060 - height * 530
+</code></pre>
+<p>and then writes the inner quad as <code>(xx+30, zz+1030)</code>, <code>(xx+1030, zz+1030)</code>, <code>(xx+30, zz+30)</code>, <code>(xx+1030, zz+30)</code>. The 30-unit inset is on every edge; it is not a half-cell translation. The board&#39;s camera target is the matching positive-space center <code>width * 530, depth * 530</code> in <code>resource_world</code>, while dice and players use the local cell centers <code>x * 1060 + 530</code>, <code>y * 1060 + 530</code>. The view therefore supplies the centering translation; replacing either formula with <code>x * 1060 + 530</code> changes the board quad itself and is wrong.</p>
+<h2 id="main-and-demo-die-records">Main and DEMO die records</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h"><code>include/dd/dice.h</code></a> defines <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L12"><code>DICE_MODEL</code></a> as the Sony object and coordinate records followed by <code>rotation</code>, <code>world</code>, <code>screen</code>, eleven integer gameplay fields, seven flat packets, seven textured packets, and seven depths. The gameplay fields are, in declaration order, <code>column</code>, <code>row</code>, <code>state</code>, <code>orientation_code</code>, <code>model_index</code>, <code>color</code>, <code>chain_extension_count</code>, <code>flash</code>, <code>timer</code>, <code>roll_start_angle</code>, and <code>face</code>, followed by <code>side_y</code> and <code>side_x</code>. The attract copy in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h"><code>include/dd/dice.h</code></a> is <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L25"><code>DEMO_DICE_MODEL</code></a>: it has the same preamble, but no <code>face</code>, <code>side_y</code>, or <code>side_x</code> fields. Its packet arrays consequently begin 12 bytes earlier than the MAIN packet arrays. MAIN&#39;s <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_queries.c#L90"><code>decode_die_orientation()</code></a> materializes the three decoded digits in the extra fields; DEMO repeatedly divides <code>orientation_code</code> instead.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L52"><code>PLAYER_STATE</code></a> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a> contains the player model and transforms, <code>column</code>, <code>row</code>, <code>target_x</code>, <code>target_y</code>, <code>active</code>, <code>score</code>, <code>step</code>, <code>history[50]</code>, <code>cpu</code>, <code>ridden_die_index</code>, <code>mode_counters[8]</code>, <code>wins</code>, <code>best_chain</code>, <code>best_match_score</code>, <code>combo</code>, <code>alert</code>, <code>show_player_label</code>, animation, per-player ordering tables and tags, and <code>sort_depth</code>. <code>ridden_die_index == -1</code> means the player is on the floor. In Trial, <code>mode_counters[0]</code> is the number of face slots and the following entries are slot state; in Puzzle, index 7 is the remaining-step counter.</p>
+<h2 id="s4-orientation-codes">S4 orientation codes</h2>
+<p><code>orientation_code</code> is a four-digit decimal packing, not a bit field. The thousands digit is the top face, the hundreds digit is <code>side_y</code>, the tens digit is <code>side_x</code>, and the units digit is always zero:</p>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">orientation_code:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="face * 1000 + side_y * 100 + side_x * 10"><mrow><mrow><mrow><mi>face</mi><mo>·</mo><mn>1000</mn></mrow><mo>+</mo><mrow><msub><mi>side</mi><mi>y</mi></msub><mo>·</mo><mn>100</mn></mrow></mrow><mo>+</mo><mrow><msub><mi>side</mi><mi>x</mi></msub><mo>·</mo><mn>10</mn></mrow></mrow></math></div>
+<div class="math-row"><span class="math-label">board_x:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="x * 1060 - width * 530"><mrow><mrow><mi>x</mi><mo>·</mo><mn>1060</mn></mrow><mo>−</mo><mrow><mi>width</mi><mo>·</mo><mn>530</mn></mrow></mrow></math></div>
+<div class="math-row"><span class="math-label">board_z:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="y * 1060 - height * 530"><mrow><mrow><mi>y</mi><mo>·</mo><mn>1060</mn></mrow><mo>−</mo><mrow><mi>height</mi><mo>·</mo><mn>530</mn></mrow></mrow></math></div>
+<div class="math-row"><span class="math-label">die_x:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="column * 1060 + 530"><mrow><mrow><mi>column</mi><mo>·</mo><mn>1060</mn></mrow><mo>+</mo><mn>530</mn></mrow></math></div>
+<div class="math-row"><span class="math-label">die_z:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="row * 1060 + 530"><mrow><mrow><mi>row</mi><mo>·</mo><mn>1060</mn></mrow><mo>+</mo><mn>530</mn></mrow></math></div>
+<div class="math-row"><span class="math-label">quarter_turn:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="roll_start_angle / 1024"><mfrac><mi>roll_start_angle</mi><mn>1024</mn></mfrac></math></div>
+</div>
+<p><code>resource_die_angles()</code> uses the tens digit to choose the initial quarter-turn around Z or Y, then uses the thousands and hundreds digits to choose the X quarter-turn. <code>resource_die_angles_alt()</code> is the corresponding horizontal-roll decoder. <code>roll_resource_die()</code> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_helpers.c"><code>src/MAIN/resource/resource_helpers.c</code></a> extracts <code>(a,b,c)</code> and applies exactly these direction transforms:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Direction</th><th>New top</th><th>Other change</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1</code></td><td><code>b</code></td><td><code>b = 7 - old_top</code></td></tr>
+<tr><td><code>2</code></td><td><code>7 - c</code></td><td><code>c = old_top</code></td></tr>
+<tr><td><code>3</code></td><td><code>7 - b</code></td><td><code>b = old_top</code></td></tr>
+<tr><td><code>4</code></td><td><code>c</code></td><td><code>c = 7 - old_top</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>It returns <code>a*1000+b*100+c*10</code>; the trailing zero is implicit. Invalid directions return zero. <code>turn_resource_die()</code> is separate: it rotates a stationary die without changing its top face.</p>
+<h2 id="signed-die-states">Signed die states</h2>
+<p>The pool uses nine observable values:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>State</th><th>Meaning</th><th>Board/render consequence</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-4</code></td><td>pool-specific inactive/dead slot in older setup paths</td><td>not a drawable board die</td></tr>
+<tr><td><code>-3</code></td><td>unused pool slot</td><td>available to <code>place_puzzle_stage_die()</code></td></tr>
+<tr><td><code>-2</code></td><td>rising/falling-in</td><td>starts at Y 1500 with <code>object.attribute</code> visibility bits set</td></tr>
+<tr><td><code>-1</code></td><td>sinking/flattening</td><td>timer counts down from eight seconds</td></tr>
+<tr><td><code>0</code></td><td>standing</td><td>stationary board die</td></tr>
+<tr><td><code>1</code></td><td>rolling toward increasing row</td><td>X/Z rotation and rider transfer use direction 1</td></tr>
+<tr><td><code>2</code></td><td>rolling toward increasing column</td><td>horizontal roll</td></tr>
+<tr><td><code>3</code></td><td>rolling toward decreasing row</td><td>reverse vertical roll</td></tr>
+<tr><td><code>4</code></td><td>rolling toward decreasing column</td><td>reverse horizontal roll</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/falling_die.c#L11"><code>place_die_with_orientation()</code></a> and <code>place_puzzle_stage_die()</code> enter <code>-2</code>; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/falling_die.c#L44"><code>update_falling_die()</code></a> promotes to zero after <code>2 * VIDEO_HZ</code> frames, making the die opaque at <code>VIDEO_HZ</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L95"><code>start_die_push()</code></a> enters one of the positive states, records the current orientation in <code>orientation_code</code>, sets <code>timer = 0</code>, and writes a temporary value of one at the origin plus two at the destination. If the motion crosses an occupied cell, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L36"><code>finish_die_move_at_cell()</code></a> relocates a rising die or removes a sinking die before placing the mover.</p>
+<figure class="diagram-figure dsl-bitfield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 143.5" width="710" height="143.5" role="img" aria-label="GsDOBJ2 visibility attributes">
+<defs>
+<pattern id="bf-hatch-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">GsDOBJ2 visibility attributes (32-bit, little-endian)</text>
+<rect x="60.1" y="54" width="631.9" height="40" fill="url(#bf-hatch-1)" stroke="#000000" stroke-width="1.0"/>
+<text x="62.1" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">29</text>
+<text x="690" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">0</text>
+<rect x="39.1" y="54" width="21.1" height="40" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="49.6" y="50" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">30</text>
+<text x="49.6" y="77" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">1</text>
+<rect x="18" y="54" width="21.1" height="40" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="28.5" y="50" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">31</text>
+<text x="28.5" y="77" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">2</text>
+<line x1="28.5" y1="94" x2="28.5" y2="106" stroke="#555555" stroke-width="0.8"/>
+<rect x="18" y="106" width="190.9" height="19.5" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="24" y="117.5" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">[2] bit 31: hidden inactive (0x80000000)</text>
+<path d="M 49.6 94 L 49.6 100 L 226.9 100 L 226.9 106" fill="none" stroke="#555555" stroke-width="0.8"/>
+<rect x="218.9" y="106" width="192.9" height="19.5" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="224.9" y="117.5" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">[1] bit 30: half transparent (0x40000000)</text>
+</svg>
+</div>
+<figcaption><strong>Figure 12.1:</strong> The active renderer uses the high two attribute bits for lifecycle visibility.</figcaption>
+</figure>
+<h2 id="roll-kinematics-and-model-types">Roll kinematics and model types</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L144"><code>move_current_or_type6_die_up_down()</code></a> and its horizontal twin advance <code>timer</code> by <code>step</code>. The one-cell travel limit is <code>1060 / display_state.speed</code>. Within the limit, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L126"><code>interpolate_die_roll_axis_pos()</code></a> uses integer division for the linear axis, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L132"><code>interpolate_die_roll_height()</code></a> evaluates the PsyQ fixed-point sine arc, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L139"><code>interpolate_die_roll_angle()</code></a> advances by 1024 quarter-turn units per cell. Crossing the positive or negative limit clears the origin and calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L36"><code>finish_die_move_at_cell()</code></a> with the transformed orientation; a timer returning exactly to zero calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L68"><code>cancel_die_roll_to_origin()</code></a> and restores the original orientation.</p>
+<p>The five <code>model_index</code> values used by gameplay are:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th><code>model_index</code></th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>5</code></td><td>standard die; normal floor push and ridden rolling</td></tr>
+<tr><td><code>6</code></td><td>roll-on-push die; the rider&#39;s hold count is the short Type-6 threshold</td></tr>
+<tr><td><code>7</code></td><td>ice die; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L237"><code>try_slide_ice_die_chain()</code></a> recursively finds the first open cell and starts neighboring idle ice dice in the same direction</td></tr>
+<tr><td><code>8</code></td><td>lethal/unpushable puzzle die; ground input steps rather than pushing</td></tr>
+<tr><td><code>9</code></td><td>step-instead die; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L95"><code>start_die_push()</code></a> calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c#L11"><code>step_player_along_direction()</code></a> instead of entering a roll</td></tr>
+</tbody>
+</table>
+</div>
+<p>A positive-state die with <code>model_index == 7</code> continues the ice chain after <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L36"><code>finish_die_move_at_cell()</code></a>. Two-cell push propagation is handled by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L190"><code>try_push_die_or_neighbor()</code></a> only for idle dice with an empty cell beyond.</p>
+<h2 id="input-thresholds-and-rider-rules">Input thresholds and rider rules</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c#L124"><code>handle_ground_die_push_input()</code></a> rejects types 8 and 9, dispatches type 6 separately, and checks the four direction masks <code>0x1200</code>, <code>0x4200</code>, <code>0x2200</code>, and <code>0x8200</code>. Normal push requires 17 frames in NTSC and PAL DEMO, or 15 frames in PAL MAIN. Type 6 requires <code>DD_INPUT_HOLD_HZ / 5 + 1</code>: 13 frames at 60 Hz and 11 at 50 Hz. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c#L220"><code>resolve_rider_step_by_die_height_and_input()</code></a> uses <code>DD_INPUT_HOLD_HZ / 2</code>, therefore 30 frames in NTSC and PAL DEMO and 25 in PAL MAIN, to reattach the player to a changing-height die rather than step away.</p>
+<p>The rider is not transferred by merely seeing a die in the destination cell. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L36"><code>finish_die_move_at_cell()</code></a> first moves a ridden player along the same direction, then <code>place_die_at_cell()</code> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L521"><code>process_active_die_riders()</code></a> attach players whose cell is now occupied. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c#L186"><code>resolve_stationary_die_rider_step()</code></a> treats a zero-valued cell, a sinking die, and an opaque rising die differently: a sinking destination clears the sticky <code>0x200</code> latch; a stationary or rising destination synchronizes <code>ridden_die_index</code>; a moving destination leaves the player walking. If a rider&#39;s current die is sinking, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L95"><code>start_die_push()</code></a> releases the rider except for model 7 and model 6.</p>
+<p>The movement resolver alternates axes when the mode requires it. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c#L328"><code>resolve_ground_diagonal_step_axis()</code></a> cuts a corner only when the two orthogonal cells make the requested diagonal legal; otherwise the occupied axis is chosen. A rider stepping perpendicular to a rolling die moves on the other axis, while a player standing on a die with a nonzero units digit does not invoke the stationary push path.</p>
+<p>The board quad is centered by <code>xx = x * 1060 - width * 530</code> and <code>zz = y * 1060 - depth * 530</code>; die centers retain positive cell-local coordinates. Movement is consequently a transaction over <code>CELL.value</code>, <code>CELL.dice</code>, a signed die state, orientation S4, and the player&#39;s rider index, not a single position update.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h"><code>include/dd/board.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L11"><code>CELL</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h"><code>include/dd/dice.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h"><code>include/dd/dice.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L12"><code>DICE_MODEL</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L25"><code>DEMO_DICE_MODEL</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L52"><code>PLAYER_STATE</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c"><code>src/MAIN/hud/display.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L281"><code>init_board_geometry_and_theme()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L29"><code>project_board_cells()</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_helpers.c"><code>src/MAIN/resource/resource_helpers.c</code></a></td><td><code>roll_resource_die()</code>, <code>turn_resource_die()</code>, angle decoders</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c"><code>src/MAIN/puzzle/puzzle_projection.c</code></a></td><td>roll, push, ice-chain and collision transitions</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c"><code>src/MAIN/player/player_move.c</code></a></td><td>rider, corner-cut, and hold-threshold decisions</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/falling_die.c"><code>src/MAIN/dice/falling_die.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c"><code>src/MAIN/dice/dice_cleanup.c</code></a></td><td>rising and sinking timers</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--input-and-multitap.html">&larr; 11. Multitap input, history ring, and hold thresholds</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--matching-chains-and-scoring.html">13. Connected-component matching, chains, and scoring &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus, interactive tutorials, and gallery unlocks | Devil Dice Technical Reference</title>
+<meta name="description" content="The front end is one 3-D face-scene machine with camera, label, transition, and selection helpers.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--menus-tutorials-and-gallery.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--menus-tutorials-and-gallery.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Menus, interactive tutorials, and gallery unlocks | Devil Dice Technical Reference">
+<meta property="og:description" content="The front end is one 3-D face-scene machine with camera, label, transition, and selection helpers.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Menus, interactive tutorials, and gallery unlocks | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The front end is one 3-D face-scene machine with camera, label, transition, and selection helpers.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Menus, interactive tutorials, and gallery unlocks","description":"The front end is one 3-D face-scene machine with camera, label, transition, and selection helpers.","url":"https://virtualonno.github.io/ddice/book/systems--menus-tutorials-and-gallery.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Menus, interactive tutorials, and gallery unlocks","item":"https://virtualonno.github.io/ddice/book/systems--menus-tutorials-and-gallery.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 18. Menus, interactive tutorials, and gallery unlocks</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 18</p>
+<h1 id="menus-interactive-tutorials-and-gallery-unlocks">Menus, interactive tutorials, and gallery unlocks</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;18.&quot;;">
+<p>The front end is one 3-D face-scene machine with camera, label, transition, and selection helpers. Manual pages and five interactive lessons reuse that scene and HUD packet path; Gallery unlocks are a separate persistent threshold table that selects fifteen resident texture slots.</p>
+<h2 id="face-scene-menu-architecture">Face-scene menu architecture</h2>
+<p><code>fragments/face_scene.inc</code> owns the six-face menu object and decodes <code>PLAYER_STATE.animation</code> in the same base-1000 form used by MIME. <code>fragments/face_labels.inc</code> supplies labels, <code>fragments/face_transitions.inc</code> supplies face-to-face interpolation, and <code>fragments/title_loop.inc</code>/<code>fragments/title_display.inc</code> run the title-side frame loop. <code>flag_camera.c</code>, <code>flag_selection.c</code>, <code>flag_transitions.c</code>, <code>flag_labels.c</code>, and <code>flag_options.c</code> handle the flag-shaped selection scenes and options pages.</p>
+<p><code>menu_setup.c</code>, <code>menu_camera.c</code>, <code>menu_zoom.c</code>, and <code>menu_transitions.c</code> connect the 3-D menu model to mode selection. <code>game_type_menu.c</code>, <code>board_menu.c</code>, and <code>config_menu_control.c</code> change <code>mode_configs</code>, while <code>menu_text.c</code> and locale headers supply labels. A menu confirm is therefore a state transition plus camera/face animation, not a 2-D cursor-only operation.</p>
+<h2 id="tutorials-and-manual">Tutorials and manual</h2>
+<p><code>manual.c</code> and <code>manual_menu_control.c</code> page through manual records. <code>menu_tutorials.c</code> contains five interactive lessons: Trial, Battle, Wars, Puzzle, and the general movement lesson. <code>dice_examples.c</code> contains two die examples, and <code>puzzle_examples.c</code> contains the Puzzle example path. Each lesson drives a small board, calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/input_history.c#L235"><code>poll_game_continue()</code></a>, uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h#L219"><code>DD_CUE()</code></a> for selected scripted cues, and draws the same help box and upper HUD highlights as gameplay.</p>
+<p>The lesson files use <code>face_scene</code>/camera helpers to stage the board, then inject scripted die placement and player animation. The Japanese help path uses the Kanji box; USA and Europe use the bitmap help path. Exiting a lesson returns through the menu transition rather than reinitializing the whole boot graph.</p>
+<h2 id="gallery-unlocks">Gallery unlocks</h2>
+<p><code>gallery.c</code> displays 15 slots. <code>fragments/gallery_unlock.inc</code> computes flags in <code>display_achievements</code>: slots 0–9 require all ten numbered stages in the corresponding Puzzle decade to have status 2 or higher; slots 10–14 use record thresholds. The record tests are strict <code>&gt;</code> comparisons. The source includes thresholds such as <code>display_state.records[0][0].score &gt; 10000</code>, so equality does not unlock. <code>gallery_unlock</code> also uses Trial/chain/time/MCS records and <code>display_state.enabled</code> negative perfect flags for later slots.</p>
+<p>Gallery tiles use resident TIM data and the same ordering-table/HUD projection path as the menus. <code>gallery.c</code> navigates the fixed 15-slot array and calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/gallery_unlock.inc#L132"><code>show_gallery_unlock()</code></a> for the locked explanation; the recursive tail in that helper is not reached by the normal selection path.</p>
+<h2 id="unreached-developer-overlays">Unreached developer overlays</h2>
+<p>The source preserves three debug paths: <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/frame_loop.inc#L29"><code>draw_player_and_die_debug_hud()</code></a> in the player/display helpers, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L21"><code>draw_trial_spawn_statistics()</code></a> in <code>trial_modes.c</code>, and the <code>resource_camera_debug.c</code> camera selector. The latter has a missing <code>case 10:</code> in its switch, so the corresponding camera overlay cannot be selected through the ordinary dispatch. These are linked/decompilation evidence, not retail menu choices.</p>
+<p>Menus, tutorials, gallery, and debug overlays share the same 3-D face scene and packet infrastructure, but their progression contracts differ: tutorial cues are scripted, Gallery uses persistent strict thresholds, and the developer overlays are not reachable menu features.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/face_scene.inc"><code>src/MAIN/fragments/face_scene.inc</code></a>, <code>face_labels.inc</code>, <code>face_transitions.inc</code></td><td>3-D face menu state</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/title_loop.inc"><code>src/MAIN/fragments/title_loop.inc</code></a>, <code>flag_camera.c</code>, <code>flag_selection.c</code>, <code>flag_transitions.c</code></td><td>title/flag selection</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/menu_setup.c"><code>src/MAIN/menu/menu_setup.c</code></a>, <code>menu_camera.c</code>, <code>menu_zoom.c</code>, <code>menu_transitions.c</code></td><td>menu object and transitions</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/menu_tutorials.c"><code>src/MAIN/menu/menu_tutorials.c</code></a>, <code>manual.c</code>, <code>manual_menu_control.c</code>, <code>dice_examples.c</code>, <code>puzzle_examples.c</code></td><td>tutorials/manual</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/gallery.c"><code>src/MAIN/puzzle/gallery.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/gallery_unlock.inc"><code>src/MAIN/fragments/gallery_unlock.inc</code></a></td><td>15-slot Gallery and thresholds</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c"><code>src/MAIN/puzzle/trial_modes.c</code></a>, <code>resource_camera_debug.c</code></td><td>debug overlays</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--hud-effects-and-popups.html">&larr; 17. Score popups, particles, and HUD panels</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--fonts-text-and-localization.html">19. Font engines, Kanji ROM, and localization &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

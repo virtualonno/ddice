@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame loop, pacing accumulator, and ordering tables | Devil Dice Technical Reference</title>
+<meta name="description" content="The frame loop owns the VBlank boundary, pad history, game-mode callbacks, packet buffers, and display swap.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--frame-loop-and-timing.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--frame-loop-and-timing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Frame loop, pacing accumulator, and ordering tables | Devil Dice Technical Reference">
+<meta property="og:description" content="The frame loop owns the VBlank boundary, pad history, game-mode callbacks, packet buffers, and display swap.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frame loop, pacing accumulator, and ordering tables | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The frame loop owns the VBlank boundary, pad history, game-mode callbacks, packet buffers, and display swap.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Frame loop, pacing accumulator, and ordering tables","description":"The frame loop owns the VBlank boundary, pad history, game-mode callbacks, packet buffers, and display swap.","url":"https://virtualonno.github.io/ddice/book/systems--frame-loop-and-timing.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Frame loop, pacing accumulator, and ordering tables","item":"https://virtualonno.github.io/ddice/book/systems--frame-loop-and-timing.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 5. Frame loop, pacing accumulator, and ordering tables</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 5</p>
+<h1 id="frame-loop-pacing-accumulator-and-ordering-tables">Frame loop, pacing accumulator, and ordering tables</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;5.&quot;;">
+<p>The frame loop owns the VBlank boundary, pad history, game-mode callbacks, packet buffers, and display swap. <code>VIDEO_HZ</code> changes the refresh-scaled counters, while <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h#L219"><code>DD_CUE()</code></a> converts selected 60 Hz tutorial cues; speed remains a separate simulation control.</p>
+<h2 id="main-cadence">Main cadence</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/system.c"><code>src/MAIN/system.c</code></a>, <code>game_setup.c</code>, <code>fragments/frame_loop.inc</code>, and <code>main.c</code> establish the loop. A pass advances input history, dispatches player/mode updates, updates falling and sinking dice, builds effects and packets, sets the active work base, then reaches <code>VSync(0)</code>, <code>ResetGraph(1)</code>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_010.c#L7"><code>GsSwapDispBuff()</code></a>. The ordering table is drawn after the clear packet is submitted. The same double-buffer ownership appears in the DEMO system path.</p>
+<p><code>ginfo.frame</code> counts whole video frames. <code>ordering_tables[2]</code> and <code>packets[2][120000]</code> alternate with the active display buffer. <code>ot_first</code> and <code>ot_limit</code> select the depth interval to compact; they are not the simulation speed. <code>fragments/restart_game.inc</code> and the DEMO restart path reinitialize the mode boundary rather than creating a second loop.</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 663.2 318" width="663.2" height="318" role="img" aria-label="Double-buffered ordering-table work area">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="331.6" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Double-buffered ordering-table work area</text>
+<rect x="88.8" y="42" width="340" height="52" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x00000000</text>
+<text x="258.8" y="65" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Ordering table 0</text>
+<text x="258.8" y="78.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">1,024 tags (4 KiB)</text>
+<rect x="88.8" y="94" width="340" height="76" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="105" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x00001000</text>
+<text x="258.8" y="129" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Packet arena 0</text>
+<text x="258.8" y="142.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">120,000 B</text>
+<rect x="88.8" y="170" width="340" height="52" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="181" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0001E4C0</text>
+<text x="258.8" y="193" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Ordering table 1</text>
+<text x="258.8" y="206.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">1,024 tags (4 KiB)</text>
+<rect x="88.8" y="222" width="340" height="76" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="233" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0001F4C0</text>
+<text x="80.8" y="295" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0003C980</text>
+<text x="258.8" y="257" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Packet arena 1</text>
+<text x="258.8" y="270.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">120,000 B</text>
+<line x1="428.8" y1="42" x2="456.8" y2="42" stroke="#666666" stroke-width="0.75"/>
+<text x="460.8" y="45.2" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">ot_first / active bucket range</text>
+<line x1="428.8" y1="94" x2="456.8" y2="94" stroke="#666666" stroke-width="0.75"/>
+<text x="460.8" y="97.2" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">packet work base 0</text>
+</svg>
+</div>
+<figcaption><strong>Figure 5.1:</strong> Each display buffer owns one 1,024-tag ordering table (4 KiB) and one 120,000-byte packet arena.</figcaption>
+</figure>
+<h2 id="ntsc-pal-and-cues">NTSC, PAL, and cues</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h"><code>include/dd/main_config.h</code></a> defines <code>VIDEO_HZ = 60</code>, <code>DISPLAY_LINES = 480</code>, <code>SPEED_DEFAULT = 54</code>, <code>SPEED_MIN = 50</code>, and <code>SCREEN_Y_DEFAULT = 0</code> for NTSC. PAL defines <code>VIDEO_HZ = 50</code>, <code>DISPLAY_LINES = 511</code>, <code>SPEED_DEFAULT = 65</code>, <code>SPEED_MIN = 60</code>, and <code>SCREEN_Y_DEFAULT = -1</code>. <code>DD_VIDEO_PAL</code> selects the video mode; it does not automatically scale every literal counter.</p>
+<p><code>DD_CUE(tick)</code> is <code>(tick) * VIDEO_HZ / 60</code>. Tutorial and manual scripts use it for cue positions, while per-animation tick parameters and the flashing pointer phase are not universally rescaled. The PAL Time Limited Trial source still uses <code>player_config-&gt;mode * 3600</code> in the Trial start/finish path, so a nominal 3600-frame limit is 72 seconds at 50 Hz rather than the NTSC 60 seconds. That is a retained literal-frame bug.</p>
+<p><code>DD_INPUT_HOLD_HZ</code> in <code>player_move.c</code> is <code>60</code> for <code>DD_PAL_ATTRACT</code> and <code>VIDEO_HZ</code> otherwise. Therefore PAL attract retains 60 Hz push and step counts even though its display refresh is PAL; PAL MAIN uses 50 Hz counts.</p>
+<h2 id="speed-and-unlocks">Speed and unlocks</h2>
+<p><code>display_state.speed</code> is validated between <code>SPEED_MIN</code> and <code>2 * SPEED_MIN - 1</code>. Movement uses <code>1060 / display_state.speed</code> as its cell-time divisor; the speed option therefore changes roll interpolation and timer cadence. <code>SPEED_MIN</code> through the upper tier are not simply all selectable at boot: the menu logic unlocks higher speed tiers by rank/progression, while validation clamps a loaded value into the legal range.</p>
+<p>Sink timers use <code>8 * VIDEO_HZ</code>; half-transparency uses <code>4 * VIDEO_HZ</code>. Trial rules contain regional frame tables, and some trial/tutorial paths retain literal 60 Hz comparisons. The correct model is not “PAL is NTSC divided by 1.2”; each source counter must be classified as <code>VIDEO_HZ</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h#L219"><code>DD_CUE</code></a>, <code>DD_INPUT_HOLD_HZ</code>, or a literal.</p>
+<p>VBlank cadence, simulation speed, hold timing, and tutorial cues are four different clocks. Matching requires preserving the source&#39;s choice for each counter, including the 3600-frame PAL Trial defect.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/system.c"><code>src/MAIN/system.c</code></a>, <code>fragments/frame_loop.inc</code>, <code>main.c</code></td><td>main frame cadence</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/game_setup.c"><code>src/MAIN/menu/game_setup.c</code></a>, <code>fragments/restart_game.inc</code></td><td>initialization/restart boundary</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h"><code>include/dd/main_config.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/timing.h"><code>include/dd/timing.h</code></a></td><td>refresh, speed, cue constants</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c"><code>src/MAIN/player/player_move.c</code></a></td><td><code>DD_INPUT_HOLD_HZ</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c"><code>src/MAIN/puzzle/trial_modes.c</code></a>, <code>trial_rules.h</code></td><td>literal and table-driven timing</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c"><code>src/MAIN/fx/ordering_table.c</code></a></td><td>OT compaction</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--boot-and-exec-chain.html">&larr; 4. Boot sequence, resident arena, and exec chain</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--rendering-and-vram.html">6. 3D scene rendering, camera, and VRAM layout &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

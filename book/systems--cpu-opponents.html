@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer opponent heuristics | Devil Dice Technical Reference</title>
+<meta name="description" content="The computer is an input producer. MAIN&#39;s board.c and DEMO&#39;s ai_pursuit.c snapshot the board, enumerate reachable rolled faces and connected groups, then...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--cpu-opponents.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--cpu-opponents.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Computer opponent heuristics | Devil Dice Technical Reference">
+<meta property="og:description" content="The computer is an input producer. MAIN&#39;s board.c and DEMO&#39;s ai_pursuit.c snapshot the board, enumerate reachable rolled faces and connected groups, then...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Computer opponent heuristics | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The computer is an input producer. MAIN&#39;s board.c and DEMO&#39;s ai_pursuit.c snapshot the board, enumerate reachable rolled faces and connected groups, then...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Computer opponent heuristics","description":"The computer is an input producer. MAIN's board.c and DEMO's ai_pursuit.c snapshot the board, enumerate reachable rolled faces and connected groups, then...","url":"https://virtualonno.github.io/ddice/book/systems--cpu-opponents.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Computer opponent heuristics","item":"https://virtualonno.github.io/ddice/book/systems--cpu-opponents.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 16. Computer opponent heuristics</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 16</p>
+<h1 id="computer-opponent-heuristics">Computer opponent heuristics</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;16.&quot;;">
+<p>The computer is an input producer. MAIN&#39;s <code>board.c</code> and DEMO&#39;s <code>ai_pursuit.c</code> snapshot the board, enumerate reachable rolled faces and connected groups, then write a direction into the same player history that human movement reads. The CPU never calls the player movement transaction directly.</p>
+<h2 id="snapshot-and-state">Snapshot and state</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board.c#L43"><code>initialize_board_ai()</code></a> clears <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L22"><code>AI_STATE</code></a> and the private arrays in <code>board.c</code>: <code>board_values[11][11]</code>, <code>board_occupancy[11][11]</code>, <code>board_orientation_codes[11][11]</code>, <code>ai_die_columns[100]</code>, <code>ai_die_rows[100]</code>, <code>ai_die_orientation_codes[100]</code>, <code>ai_die_states[100]</code>, and the player die-index array. DEMO uses the parallel <code>ai_cell_orientation_codes[11][11]</code> name in <code>ai_pursuit.c</code>. The snapshot copies only active board dimensions and records each die&#39;s orientation, state, and location; it also resolves each <code>PLAYER_STATE.ridden_die_index</code> to an AI die index.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L22"><code>AI_STATE</code></a> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h"><code>include/dd/board.h</code></a> has <code>direction[5]</code>, <code>tries[5]</code>, <code>enabled[5]</code>, <code>latched[5]</code>, <code>negative[8][5]</code>, and <code>timer[5]</code>. The five slots are the possible player indices. <code>direction</code> is a synthetic d-pad mask, <code>tries</code> and <code>timer</code> bound repeated searches, and <code>negative</code> records rejected directions/face conditions. AI search uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board.c#L249"><code>opposite_board_direction()</code></a> to prevent immediate reversal and low-bit random ties to avoid a fixed equal-score preference.</p>
+<h2 id="face-and-group-evaluation">Face and group evaluation</h2>
+<p>MAIN decodes a candidate die&#39;s top face from <code>orientation_code / 1000</code>. For each of the four directions it calls <code>roll_resource_die()</code> and evaluates the resulting face. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board.c#L181"><code>count_ai_face_cluster()</code></a> performs a four-connected search over <code>board_values</code>; candidate scores are compared against the die&#39;s own face and the minimum group size. The more expensive branches simulate two or three rolls, including a neighboring rollable die, before choosing a direction. The evaluator distinguishes a direct match from a future match and carries the best count/direction through <code>best_count</code>, <code>best_direction</code>, and <code>best_value</code> locals.</p>
+<p>The pursuit path separately measures distance to a target die/player, can push a neighboring idle die when the cell beyond is empty, and falls back to a jump or ground-wander route when the player is not riding a die. The selected direction is converted by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/board/ai_pursuit.c#L265"><code>decode_ai_direction_mask()</code></a> from the internal masks <code>0x1000</code>, <code>0x2000</code>, <code>0x4000</code>, and <code>0x8000</code> to direction indices. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/input_history.c#L200"><code>set_player_pad_bits()</code></a> writes the result, so the normal <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c#L347"><code>resolve_player_cell_movement()</code></a> path still handles corner cuts, push thresholds, rider transfer, and sinking dice.</p>
+<h2 id="battle-and-wars-policies">Battle and Wars policies</h2>
+<p>In two-player Battle, candidate face claims are preferred over arbitrary travel: the CPU searches for a route that exposes an unclaimed face and uses the board snapshot to avoid occupying an impossible target. In Wars, the search weighs live opponents, available standing dice, and face-1/face-6 opportunities. DEMO&#39;s older pursuit code keeps a separate implementation and preserves older helper paths for wandering at high or low turn rates. Difficulty is expressed through the enabled/latched flags, timer/tries budgets, and the mode-specific speed values rather than a second movement engine.</p>
+<p>The CPU can write a direction while <code>players[player].ridden_die_index &lt; 0</code>; that direction is then interpreted as a ground step or push. If a direction is rejected by a blocked cell, the search records it in <code>negative</code> and tries another candidate. If all candidates fail, the fallback chooses a legal board direction or leaves the word empty for that frame. A stale synthetic word is not allowed to bypass <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/input_history.c#L15"><code>advance_player_input_history()</code></a>; <code>input_refresh.c</code> preserves only the intended automated input across the physical poll.</p>
+<h2 id="main-versus-demo">MAIN versus DEMO</h2>
+<p>The two lineages share the broad architecture but not the implementation. MAIN uses <code>board_orientation_codes</code> and its own candidate scoring; DEMO uses <code>ai_cell_orientation_codes</code> and <code>ai_pursuit.c</code>. The DEMO file retains old non-void paths and older pursuit bookkeeping. Equal behavior at a particular board position therefore does not imply identical object files or identical tie breaks.</p>
+<p>AI decisions end at <code>PLAYER_STATE.history[0]</code>. All subsequent consequences—hold thresholds, ice chains, rider transfer, match detection, and score—are the same routines that process a physical pad.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h"><code>include/dd/board.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L22"><code>AI_STATE</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board.c"><code>src/MAIN/board/board.c</code></a></td><td>snapshot, candidate evaluation, pursuit and fallback</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/board/ai_pursuit.c"><code>src/DEMO/board/ai_pursuit.c</code></a></td><td>older snapshot and pursuit implementation</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/input_refresh.c"><code>src/MAIN/player/input_refresh.c</code></a>, <code>input_history.c</code></td><td>synthetic pad preservation and history</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_move.c"><code>src/MAIN/player/player_move.c</code></a></td><td>movement transaction reached by AI input</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--puzzle-mode-and-random-stages.html">&larr; 15. Puzzle mode and seeded random stages</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--hud-effects-and-popups.html">17. Score popups, particles, and HUD panels &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly inventory | Devil Dice Technical Reference</title>
+<meta name="description" content="Assembly in this tree has three distinct origins: the shared SN Systems PsyQ CRT startup object, the 14 Sony PlayStation Programmer Tool Runtime Library...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/assembly.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/assembly.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Assembly inventory | Devil Dice Technical Reference">
+<meta property="og:description" content="Assembly in this tree has three distinct origins: the shared SN Systems PsyQ CRT startup object, the 14 Sony PlayStation Programmer Tool Runtime Library...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assembly inventory | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Assembly in this tree has three distinct origins: the shared SN Systems PsyQ CRT startup object, the 14 Sony PlayStation Programmer Tool Runtime Library...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Assembly inventory","description":"Assembly in this tree has three distinct origins: the shared SN Systems PsyQ CRT startup object, the 14 Sony PlayStation Programmer Tool Runtime Library...","url":"https://virtualonno.github.io/ddice/book/assembly.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Assembly inventory","item":"https://virtualonno.github.io/ddice/book/assembly.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix D. Assembly inventory</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix D</p>
+<h1 id="assembly-inventory">Assembly inventory</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;D.&quot;;">
+<p>Assembly in this tree has three distinct origins: the shared SN Systems PsyQ CRT startup object, the 14 Sony PlayStation Programmer Tool Runtime Library 4.1 (and SN Systems <code>LIBSN</code>) families, and low-level MIPS/GTE hardware contracts. A <code>.s</code> suffix is never by itself evidence of handwritten game algorithms; every retained non-library assembly unit carries explicit provenance and verified register-contract annotations (passing strict assembly contract verification with zero header contradictions across all 11,560 analyzed routines in all 47 executables).</p>
+<h2 id="provenance-taxonomy">Provenance taxonomy</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Category</th><th>Meaning</th><th>Required witness</th></tr>
+</thead>
+<tbody>
+<tr><td><code>hardware_isa_only</code></td><td>Instructions or coprocessor state with no faithful target-C representation.</td><td>Name the MIPS, GTE, BIOS, or syscall contract and keep the boundary narrow.</td></tr>
+<tr><td><code>abi_trampoline_or_crt</code></td><td>Startup, exception, CRT, or forwarding code.</td><td>State the entry, stack, register, and return contract.</td></tr>
+<tr><td><code>handwritten_asm_proven</code></td><td>A concise instruction witness cannot be represented by ordinary target C under the pinned compiler.</td><td>Cross-entry fallthrough, mid-function entry, persistent callee-saved state, illegal scheduling, or a specific legacy ISA idiom.</td></tr>
+<tr><td><code>compiler_unresolved</code></td><td>Exact C has not been established and handwriting is unproved.</td><td>Disclose the comparison boundary without relabeling it as handwritten.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="game-and-startup-units">Game and startup units</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Role</th><th>Category</th><th>Witness</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a></td><td>SN Systems PsyQ 4.1 <code>2MBYTE.OBJ</code> startup and stack/heap setup</td><td><code>abi_trampoline_or_crt</code> (<code>identified_external_member</code>)</td><td>Matches SN Systems PsyQ 4.1 <code>2MBYTE.OBJ</code> byte-for-byte: exports <code>__main</code>, <code>__SN_ENTRY_POINT</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s#L37"><code>stup2</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s#L50"><code>stup1</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s#L83"><code>stup0</code></a>; clears <code>.sbss</code> through <code>.bss</code>; loads the 2 MiB RAM size from <code>.Lramsize_table</code> into <code>$sp</code>/<code>$fp</code> (<code>0x80200000</code>); loads <code>$gp</code>; calls <code>InitHeap(bss_end + 4, ram_size - _stacksize - bss_end)</code>; and jumps to <code>main</code> followed by <code>break 1</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Zero game algorithm files are written in assembly, and zero inline <code>asm</code> statements appear in any C file under <code>src/</code>. The 28 executables linked with <code>2MBYTE.OBJ</code> (<code>SCPS</code>, <code>SLUS</code>, <code>SCES</code>, <code>MAIN_EU_LANGS</code>, <code>TITLE1</code>–<code>4</code>, and <code>MOVIE1</code>–<code>4</code> across all three regions) share <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>. The remaining 19 executables (<code>MAIN*</code> and <code>DEMO*</code>) link startup from <code>src/lib/libsn/</code> (<code>snmain.s</code>), classified under the runtime families below.</p>
+<h2 id="sony-runtime-library-41-and-sn-systems-libsn-families">Sony Runtime Library 4.1 and SN Systems <code>LIBSN</code> families</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Family</th><th>Primary responsibility</th><th>Assembly treatment</th></tr>
+</thead>
+<tbody>
+<tr><td><code>api</code></td><td>BIOS and kernel vector stubs (<code>a07.s</code>–<code>l10.s</code>, <code>patch.s</code>, <code>sendpad.s</code>)</td><td><code>abi_trampoline_or_crt</code></td></tr>
+<tr><td><code>c2</code></td><td>C runtime, string, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/c2/setjmp.s#L9"><code>setjmp</code></a>/<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/c2/setjmp.s#L26"><code>longjmp</code></a> helpers</td><td>ABI and runtime support</td></tr>
+<tr><td><code>card</code></td><td>Memory Card events and file I/O</td><td>hardware and BIOS contract</td></tr>
+<tr><td><code>cd</code></td><td>CD-ROM, ISO9660, XA, TOC, and streaming ring</td><td>hardware and BIOS contract</td></tr>
+<tr><td><code>etc</code></td><td>System utilities, VSync, and interrupt dispatch</td><td>ABI and utility code</td></tr>
+<tr><td><code>gpu</code></td><td>GPU packet, primitive, and Kanji helpers</td><td>hardware contract</td></tr>
+<tr><td><code>gte</code></td><td>GTE matrix, projection, lighting, and fixed-point helpers</td><td><code>hardware_isa_only</code> (COP2 instructions)</td></tr>
+<tr><td><code>libds</code></td><td>Extended CD-ROM Disc System callbacks (<code>dscb.c</code>)</td><td>hardware and BIOS contract</td></tr>
+<tr><td><code>libgs</code></td><td><code>Gs*</code> object, TMD fast-sort (<code>da*.s</code>), and ordering-table helpers</td><td>compiler/runtime library code plus COP2/GPU contracts</td></tr>
+<tr><td><code>libsn</code></td><td>Startup (<code>snmain.s</code>) and SN runtime definitions</td><td><code>abi_trampoline_or_crt</code></td></tr>
+<tr><td><code>libtap</code></td><td>Multitap SIO0 polling (<code>tap.c</code> built on Sony NEWS-OS 4.2.1R with <code>cc 2.11</code>)</td><td>controller hardware contract</td></tr>
+<tr><td><code>press</code></td><td>MDEC and <code>.STR</code> VLC/IDCT decoding</td><td>hardware contract</td></tr>
+<tr><td><code>snd</code></td><td>Sequence and VAB sound bank helpers</td><td>SPU and ABI contract</td></tr>
+<tr><td><code>spu</code></td><td>SPU DMA transfer, reverb, and voice control</td><td>hardware contract</td></tr>
+</tbody>
+</table>
+</div>
+<p>The 14 families contain 214 C units and 123 assembly units linked as SDK object runs after game objects. Their vendor runtime provenance is tracked separately from game logic and from <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>.</p>
+<h2 id="what-the-s-suffix-does-not-establish">What the <code>.s</code> suffix does not establish</h2>
+<p>Instruction scheduling, register allocation, load-delay <code>nop</code> placement, or an unresolved C match is never by itself a handwriting witness. A runtime module can contain target-specific COP2 instructions while remaining vendor library code, and a short CRT startup stub is not a game algorithm. The command files in <a href="building.html">building</a> establish the exact link boundary between game objects, SN Systems CRT startup, and Sony Runtime Library 4.1 / <code>LIBSN</code> archives.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Relevant evidence</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a></td><td>startup exports (<code>__main</code>, <code>__SN_ENTRY_POINT</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s#L37"><code>stup2</code></a>–<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s#L83"><code>stup0</code></a>), stack/heap initialization, and verified ABI headers</td></tr>
+<tr><td><code>src/lib/libsn/</code></td><td><code>LIBSN</code> startup and SN runtime definitions</td></tr>
+<tr><td><code>src/lib/gte/</code>, <code>src/lib/gpu/</code>, <code>src/lib/libgs/</code></td><td>COP2 and GPU packet contracts (<code>da*.s</code> verified with zero header contradictions)</td></tr>
+<tr><td><code>src/lib/cd/</code>, <code>src/lib/spu/</code>, <code>src/lib/libtap/</code></td><td>CD-ROM, SPU, and Multitap hardware interfaces</td></tr>
+<tr><td><code>src/*/*.LNK</code></td><td>game versus runtime library object link order</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="names.html">&larr; C. Names and data contracts</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="kept-constructs.html">E. Kept compiler constructs &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font engines, Kanji ROM, and localization | Devil Dice Technical Reference</title>
+<meta name="description" content="Devil Dice has three text pipelines. Japan converts Shift-JIS through the BIOS Kanji ROM; USA uses compiled 14-row and 12-row bitmap tables; Europe adds...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--fonts-text-and-localization.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--fonts-text-and-localization.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Font engines, Kanji ROM, and localization | Devil Dice Technical Reference">
+<meta property="og:description" content="Devil Dice has three text pipelines. Japan converts Shift-JIS through the BIOS Kanji ROM; USA uses compiled 14-row and 12-row bitmap tables; Europe adds...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Font engines, Kanji ROM, and localization | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Devil Dice has three text pipelines. Japan converts Shift-JIS through the BIOS Kanji ROM; USA uses compiled 14-row and 12-row bitmap tables; Europe adds...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Font engines, Kanji ROM, and localization","description":"Devil Dice has three text pipelines. Japan converts Shift-JIS through the BIOS Kanji ROM; USA uses compiled 14-row and 12-row bitmap tables; Europe adds...","url":"https://virtualonno.github.io/ddice/book/systems--fonts-text-and-localization.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Font engines, Kanji ROM, and localization","item":"https://virtualonno.github.io/ddice/book/systems--fonts-text-and-localization.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 19. Font engines, Kanji ROM, and localization</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 19</p>
+<h1 id="font-engines-kanji-rom-and-localization">Font engines, Kanji ROM, and localization</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;19.&quot;;">
+<p>Devil Dice has three text pipelines. Japan converts Shift-JIS through the BIOS Kanji ROM; USA uses compiled 14-row and 12-row bitmap tables; Europe adds accented Latin glyphs and five MAIN locale copies. The menu/help source, resident TIM atlas, and PAL CLUT placement change together.</p>
+<h2 id="japan-kanji-path">Japan Kanji path</h2>
+<p>The Japan build&#39;s <code>DD_HAS_KANJI_KROM</code> path uses BIOS Kanji conversion through <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/a81.s#L9"><code>Krom2RawAdd</code></a>/<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/krom2tim.c#L38"><code>Krom2Tim</code></a> helpers in Sony&#39;s Runtime Library GPU library (<code>LIBGPU</code>). <code>display_help.c</code> builds a 300×80 two-row help box and uses the Kanji ROM rather than the USA bitmap table. Shift-JIS strings also appear in <code>card_load_menu.c</code> for the Memory Card title and rank letters.</p>
+<h2 id="usa-bitmap-path">USA bitmap path</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/font.h"><code>include/dd/font.h</code></a> declares <code>bitmap_font_tall[1031][14]</code> and <code>bitmap_font_small[192][12]</code>. The USA <code>font_data.c</code> object is 1031 glyphs by 14 unsigned shorts, 28,868 bytes, and retains the DOS environment residue <code>PSYQ=</code> at byte offset 18,858, which is glyph 673 in the flattened object. It is an image fact: the renderer treats it as glyph data and does not special-case the five ASCII bytes.</p>
+<p>The small table is 192 glyphs by 12 rows, 4,608 bytes. <code>display_help.c</code> expands each row&#39;s packed nibble bits into a 16-column tile atlas, setting four-bit pixels in the scratch pixel buffer before <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L219"><code>LoadImage()</code></a>. <code>font_draw.c</code>, <code>glyphs.c</code>, <code>font_scaled_digits.c</code>, and <code>font_strings.c</code> use the tall table for HUD, menu, scaled digits, and strings. USA help uses a 312×104 four-row box, and <code>DD_HELP_GLYPH_COUNT</code> is 192.</p>
+<h2 id="europe-and-locale-copies">Europe and locale copies</h2>
+<p><code>font_data_eu.c</code> supplies <code>bitmap_font_tall[261][14]</code> for the accented Latin build. <code>latin_glyph.h</code> maps accented characters and the locale directories provide separate <code>menu_text_uk.h</code>, <code>menu_text_fr.h</code>, <code>menu_text_de.h</code>, <code>menu_text_it.h</code>, <code>menu_text_sp.h</code>, <code>menu_text_pal_demo.h</code>, and matching <code>help_text_*.h</code>. <code>help_text.c</code> and <code>help_text_eu.c</code> select the appropriate help arrays; the Spanish tables preserve the source typo <code>BMG</code>.</p>
+<p>The European build uses five MAIN image copies rather than a runtime string table. <code>MAIN/LANGS.EXE</code> has a mixed-locale dead engine: its linked text selection is not the same as the reachable localized MAIN images. Movie/title handoff determines the image, while the VRAM language word chooses the localized stream.</p>
+<h2 id="tim-and-clut-interaction">TIM and CLUT interaction</h2>
+<p><code>TIM/FONTS.TIM</code> is resident at <code>TIM_FONTS_ADDR</code>; its European size is larger, which shifts subsequent low-RAM TIM slots by <code>0x1700</code>. NTSC places <code>FONT_CLUT_X = 0</code>, <code>FONT_CLUT_Y = 486</code>; PAL uses <code>(864,253)</code>. HUD, spark, gallery, and help CLUT constants follow the same region split. <code>display_help.c</code> also changes the number of help tiles and glyph capacity for accented fonts.</p>
+<p><code>bitmap_font_tall</code> is not a generic Unicode font. It is an indexed glyph table consumed by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/glyph_draw.inc#L59"><code>draw_scaled_text()</code></a> and glyph helpers; locale headers provide the source strings, and <code>latin_glyph.h</code> handles the European character additions. This division is why a string change can require a different glyph index, a bigger TIM, and a different CLUT coordinate.</p>
+<p>Localization is a build-family boundary: Kanji ROM, USA bitmap residue, Europe accented tables, locale headers, resident font TIM size, and CLUT geometry are mutually dependent source facts.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data.c"><code>src/MAIN/font/font_data.c</code></a>, <code>font_data_eu.c</code></td><td>bitmap tables and residue</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_draw.c"><code>src/MAIN/font/font_draw.c</code></a>, <code>glyphs.c</code>, <code>font_scaled_digits.c</code>, <code>font_strings.c</code></td><td>bitmap text consumers</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display_help.c"><code>src/MAIN/hud/display_help.c</code></a>, <code>help_text.c</code>, <code>help_text_eu.c</code></td><td>help pipelines</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/font.h"><code>include/dd/font.h</code></a>, <code>src/MAIN/locale/</code></td><td>accented glyphs and locale tables</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h"><code>include/dd/main_config.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a></td><td>help dimensions, CLUTs, TIM slots</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a></td><td>language selection and localized dispatch</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--menus-tutorials-and-gallery.html">&larr; 18. Menus, interactive tutorials, and gallery unlocks</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--attract-replays-and-recorder.html">20. Attract-mode replays and recorder &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

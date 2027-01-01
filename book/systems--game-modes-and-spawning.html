@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode rules, die spawning, and difficulty tables | Devil Dice Technical Reference</title>
+<meta name="description" content="Four PLAYER_CONFIG records select board geometry, pool size, initial dice, theme, camera, music, and callbacks.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--game-modes-and-spawning.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--game-modes-and-spawning.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mode rules, die spawning, and difficulty tables | Devil Dice Technical Reference">
+<meta property="og:description" content="Four PLAYER_CONFIG records select board geometry, pool size, initial dice, theme, camera, music, and callbacks.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mode rules, die spawning, and difficulty tables | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Four PLAYER_CONFIG records select board geometry, pool size, initial dice, theme, camera, music, and callbacks.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Mode rules, die spawning, and difficulty tables","description":"Four PLAYER_CONFIG records select board geometry, pool size, initial dice, theme, camera, music, and callbacks.","url":"https://virtualonno.github.io/ddice/book/systems--game-modes-and-spawning.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Mode rules, die spawning, and difficulty tables","item":"https://virtualonno.github.io/ddice/book/systems--game-modes-and-spawning.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 14. Mode rules, die spawning, and difficulty tables</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 14</p>
+<h1 id="mode-rules-die-spawning-and-difficulty-tables">Mode rules, die spawning, and difficulty tables</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;14.&quot;;">
+<p>Four <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a> records select board geometry, pool size, initial dice, theme, camera, music, and callbacks. Runtime dispatch then combines those records with Trial, Battle, Wars, or Puzzle update functions; spawning is a mode policy layered over the shared board/die transaction.</p>
+<h2 id="four-configuration-records">Four configuration records</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a> is 100 bytes and <code>mode_configs[4]</code> is the four-record runtime table. MAIN initializes:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Record</th><th>Mode</th><th>Board</th><th class="align-right">Players</th><th>Pool/initial</th><th class="align-right">Model</th><th class="align-right">Theme</th><th>Music</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>Trial</td><td>7×7</td><td class="align-right">2 normally</td><td>49 / 20</td><td class="align-right">5</td><td class="align-right">0</td><td>6, alternate 13</td></tr>
+<tr><td>1</td><td>Battle</td><td>8×8</td><td class="align-right">2</td><td>36 / 20</td><td class="align-right">5</td><td class="align-right">19</td><td>9, alternate 13</td></tr>
+<tr><td>2</td><td>Wars</td><td>11×11</td><td class="align-right">5</td><td>55 / 55</td><td class="align-right">5</td><td class="align-right">2</td><td>10, alternate 13</td></tr>
+<tr><td>3</td><td>Puzzle</td><td>7×7</td><td class="align-right">2</td><td>6 / 6</td><td class="align-right">5</td><td class="align-right">9</td><td>12, alternate 13</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_camera.c#L72"><code>resource_view_front()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_camera.c#L106"><code>resource_view_side()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_camera.c#L137"><code>resource_view_back()</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_camera.c#L171"><code>resource_view_above()</code></a> fill the camera fields from the record&#39;s dimensions and mode-specific pitch, yaw, distance, and target height. The preset limit files clamp Trial/Battle/Wars dimensions and parameters. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L840"><code>restore_mode_config_callbacks()</code></a> is the card-load rebinding authority.</p>
+<p>The callback quartet is mode-specific: Trial uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L39"><code>update_trial_die_spawn_and_warning_music</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_completion.c#L7"><code>check_trial_stage_completion</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/hud_passes.c#L27"><code>draw_score_hud_pass</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1049"><code>draw_score_and_join_hud_layer</code></a>; Battle uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L187"><code>update_fixed_interval_die_spawn</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_completion.c#L15"><code>determine_two_player_round_result</code></a>, <code>draw_battle_hud_effects_pass</code>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1107"><code>draw_clock_and_slot_hud</code></a>; Wars uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L219"><code>update_multiplayer_interior_die_spawn</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L22"><code>check_last_surviving_player</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/hud_passes.c#L70"><code>draw_puzzle_hud_pass</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1128"><code>draw_player_status_and_clock_hud</code></a>; Puzzle uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L23"><code>noop_die_update</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L38"><code>check_round_end_and_update_player_audio</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/hud_passes.c#L45"><code>draw_minimal_hud_pass</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1066"><code>draw_puzzle_progress_hud</code></a>.</p>
+<h2 id="trial-tables-and-cadence">Trial tables and cadence</h2>
+<p><code>trial_rules[100][5]</code> gives each stage&#39;s upper delay, lower delay, delay decrement, soft die-count threshold, and hard die-count threshold. <code>trial_group_delays[10]</code> supplies decade-level completion delays. NTSC group delays are 360, 280, 260, 220, 200, 180, 180, 180, 180, 180; the PAL table is 300, 234, 217, 184, 167, 150, 150, 150, 150, 150. The source&#39;s PAL row for level 81 is <code>{75, 85, 0, 25, 40}</code>; the second value being 85 is the preserved table typo, not a rescaled NTSC pair.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L39"><code>update_trial_die_spawn_and_warning_music()</code></a> rescues a player enclosed by idle dice, resets stage timing on the initial level transition, and waits until either the group delay or current stage delay permits a spawn. Early spawns use <code>random_resource_orientation(-2)</code>, mid-capacity uses <code>25</code>, and near-full uses <code>37</code>. It rejects a random occupied cell and rejects cells near a player according to capacity. At <code>object_count - 5</code> it avoids a marked sinking die before level 50, then uses the final kind. The warning track enters at <code>object_count - 5</code> and exits below <code>object_count - 9</code>.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L137"><code>update_trial_die_spawn_with_forty_die_limit()</code></a> is the alternate Trial callback used by the configuration branch. It stops ordinary placement at 40 dice, but keeps ground-player rescue attempts and returns zero while a sinking die remains.</p>
+<h2 id="battle-wars-and-puzzle-spawning">Battle, Wars, and Puzzle spawning</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L187"><code>update_fixed_interval_die_spawn()</code></a> in Battle tries player rescue first, reserves the final two objects for ground players, and otherwise spawns only when <code>ginfo.frame % 90 &lt;= 0</code>, on an empty cell with no nearby rider or active-player block. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L219"><code>update_multiplayer_interior_die_spawn()</code></a> in Wars chooses an interior coordinate, prefers a no-adjacent-dice cell every 12 frames, has a 120-frame fallback, and near capacity chooses an active ground player as the spawn location. It reserves enough slots for all active ground players.</p>
+<p>Puzzle does not random-spawn during play: <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L23"><code>noop_die_update</code></a> leaves the pool alone after <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c#L270"><code>initialize_puzzle_stage()</code></a>. <code>game_mode_dispatch.c</code> selects the mode update/result callback, runs mode transitions, and draws scatter/sweep outros. Wars&#39; spectator path uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1128"><code>draw_player_status_and_clock_hud</code></a>; inactive players can remain visible as status/cheer participants while <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L22"><code>check_last_surviving_player()</code></a> waits for one survivor.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a> is executable data. Geometry, pool size, callbacks, spawn cadence, warning music, and outro HUD all come from the selected record, and PAL table defects remain part of that record family.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c"><code>src/MAIN/hud/display.c</code></a>, <code>resource_camera.c</code></td><td>preset records and cameras</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c"><code>src/MAIN/card/card_load_menu.c</code></a></td><td>callback rebinding</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c"><code>src/MAIN/puzzle/trial_modes.c</code></a>, <code>trial_rules.h</code>, <code>trial_local.h</code></td><td>Trial cadence/tables</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/game_mode_dispatch.c"><code>src/MAIN/menu/game_mode_dispatch.c</code></a>, <code>game_mode_control.c</code>, <code>mode_transition.c</code></td><td>dispatch and outros</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/preset_one_limits.c"><code>src/MAIN/board/preset_one_limits.c</code></a>, <code>preset_two_limits.c</code>, <code>preset_three_limits.c</code></td><td>dimension/parameter clamps</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--matching-chains-and-scoring.html">&larr; 13. Connected-component matching, chains, and scoring</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--puzzle-mode-and-random-stages.html">15. Puzzle mode and seeded random stages &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

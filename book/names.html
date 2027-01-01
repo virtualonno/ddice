@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names and data contracts | Devil Dice Technical Reference</title>
+<meta name="description" content="Every public symbol in the source tree reflects an observed storage or behavioral contract anchored directly to the verified source and binary layout...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/names.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/names.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Names and data contracts | Devil Dice Technical Reference">
+<meta property="og:description" content="Every public symbol in the source tree reflects an observed storage or behavioral contract anchored directly to the verified source and binary layout...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Names and data contracts | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Every public symbol in the source tree reflects an observed storage or behavioral contract anchored directly to the verified source and binary layout...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Names and data contracts","description":"Every public symbol in the source tree reflects an observed storage or behavioral contract anchored directly to the verified source and binary layout...","url":"https://virtualonno.github.io/ddice/book/names.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Names and data contracts","item":"https://virtualonno.github.io/ddice/book/names.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix C. Names and data contracts</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix C</p>
+<h1 id="names-and-data-contracts">Names and data contracts</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;C.&quot;;">
+<p>Every public symbol in the source tree reflects an observed storage or behavioral contract anchored directly to the verified source and binary layout (zero unrecorded routines, zero unrecorded types, zero unrecorded data, and zero placeholder names). The vocabulary distinguishes the two die-model records (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L12"><code>DICE_MODEL</code></a> vs. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L25"><code>DEMO_DICE_MODEL</code></a>), the unified <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L11"><code>CELL</code></a> board entry, mode-specific player fields, display effects, and fixed-format save structures without inventing speculative names for unused bytes.</p>
+<h2 id="canonical-records">Canonical records</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Type</th><th>Field</th><th>Contract</th></tr>
+</thead>
+<tbody>
+<tr><td><code>struct DICE_MODEL</code></td><td><code>orientation_code</code></td><td>Four-digit decimal face and lateral orientation code used by movement and projection.</td></tr>
+<tr><td><code>struct DICE_MODEL</code></td><td><code>model_index</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/objt.c#L28"><code>GsLinkObject4()</code></a> model selector and movement/audio dispatch input.</td></tr>
+<tr><td><code>struct DICE_MODEL</code></td><td><code>chain_extension_count</code></td><td>Chain count propagated through a matching component, capped by <code>MAIN</code> at 999.</td></tr>
+<tr><td><code>struct DICE_MODEL</code></td><td><code>roll_start_angle</code></td><td>Rotation snapshot used to begin, continue, or cancel a roll.</td></tr>
+<tr><td><code>struct DEMO_DICE_MODEL</code></td><td>same four fields</td><td>Earlier <code>src/DEMO/</code> storage preserving the same roles with packets laid out 12 bytes earlier.</td></tr>
+<tr><td><code>struct PLAYER_STATE</code></td><td><code>ridden_die_index</code></td><td>Die pool index, or <code>-1</code> while the player stands on the floor.</td></tr>
+<tr><td><code>struct PLAYER_STATE</code></td><td><code>mode_counters[8]</code></td><td>Mode-owned counters: Trial face totals, Battle claims, or Puzzle remaining steps.</td></tr>
+<tr><td><code>struct PLAYER_STATE</code></td><td><code>best_match_score</code></td><td>Maximum single Trial match score used by result grading.</td></tr>
+<tr><td><code>struct PLAYER_STATE</code></td><td><code>show_player_label</code></td><td>Toggle controlling player-label and marker presentation.</td></tr>
+<tr><td><code>struct DISPLAY_EFFECT</code></td><td><code>half_width</code>, <code>half_height</code></td><td>Projected half-extents used for effect quads.</td></tr>
+<tr><td><code>struct DISPLAY_EFFECT</code></td><td><code>countdown</code>, <code>delay_ticks</code>, <code>draw_ticks</code></td><td><code>MAIN</code> effect schedule and draw window.</td></tr>
+<tr><td><code>struct DEMO_DISPLAY_EFFECT</code></td><td><code>half_width</code>, <code>half_height</code>, <code>countdown</code>, <code>delay_ticks</code>, <code>shade_intensity</code>, <code>frame_index</code></td><td><code>DEMO</code> effect schedule, shade, and texture-frame state.</td></tr>
+<tr><td><code>struct CELL</code></td><td><code>value</code>, <code>dice</code></td><td>Signed orientation/marker code and die pool index; <code>-1</code> marks a vacant cell.</td></tr>
+<tr><td><code>struct EFFECT_CLOCK</code></td><td><code>sprites[13]</code>, <code>x</code>, <code>y</code>, <code>scale</code></td><td>Twelve radial clock-tick sprites plus one unused slot and anchor coordinates.</td></tr>
+<tr><td><code>struct EFFECT_HUD</code></td><td><code>tiles[6]</code>, <code>shadows[6]</code>, <code>x</code>, <code>y</code>, <code>values[6]</code></td><td>HUD panel geometry and slot counters, not die values.</td></tr>
+<tr><td><code>struct EFFECT_SELECTION</code></td><td><code>color</code>, <code>count</code>, <code>x</code>, <code>y</code>, <code>best</code>, <code>extra</code></td><td>Selection goal color, count, anchor coordinates, and bonus threshold.</td></tr>
+<tr><td><code>union PACKED_POLY_F3</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L53"><code>PACKED_POLY_F4</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L59"><code>PACKED_POLY_FT4</code></a></td><td><code>poly</code>, <code>words</code>, <code>cv</code></td><td>Strict-aliasing-safe packed GTE/GPU packet views used by <code>mesh_packets.c</code>.</td></tr>
+<tr><td><code>struct GTE_DEPTH</code></td><td><code>depth</code></td><td>Single-word GTE depth container preserving GCC 2.7.2 <code>MEM_IN_STRUCT_P</code> load scheduling.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>MAIN</code> and <code>DEMO</code> records stay distinct whenever their surrounding layout or binary lineage differs; equal offsets in two executables confirm a storage contract rather than proving a single original typedef.</p>
+<h2 id="data-naming-rules">Data naming rules</h2>
+<p>Routines and globals use <code>snake_case</code>, constants and record tags use <code>UPPER_SNAKE_CASE</code>, and Sony PlayStation Programmer Tool Runtime Library interfaces retain Sony&#39;s original spelling. A field is named only when its reads and writes establish its role. Persisted but unused byte spans (such as <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a> trailing bytes and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a> callback slots rebound on load by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L840"><code>restore_mode_config_callbacks()</code></a>) remain documented by offset and serialization behavior rather than speculative names. Zero address-derived routine names, placeholder fields, or offset-laundered identifiers are permitted in the tree.</p>
+<h2 id="symbol-index-anchors">Symbol index anchors</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Symbol</th><th>Home</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c#L281"><code>update_sinking_die()</code></a></td><td><code>systems/board-dice-and-movement.md</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L167"><code>resolve_dice_group_match()</code></a></td><td><code>systems/matching-chains-and-scoring.md</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/score_popups.c#L155"><code>update_and_draw_score_popups()</code></a></td><td><code>systems/hud-effects-and-popups.md</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L616"><code>poll_card_menu_io_completion()</code></a></td><td><code>systems/memory-card-and-saves.md</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/title_loop.inc#L84"><code>run_title_menu()</code></a></td><td><code>systems/boot-and-exec-chain.md</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L170"><code>play_standard_movie()</code></a></td><td><code>systems/mdec-movies-and-title.md</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L371"><code>play_interlaced_movie()</code></a></td><td><code>systems/mdec-movies-and-title.md</code></td></tr>
+<tr><td><code>bitmap_font_tall</code></td><td><code>systems/fonts-text-and-localization.md</code></td></tr>
+<tr><td><code>bitmap_font_small</code></td><td><code>systems/fonts-text-and-localization.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h"><code>include/dd/dice.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L12"><code>DICE_MODEL</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L25"><code>DEMO_DICE_MODEL</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L36"><code>MESH_COLOR</code></a>, <code>PACKED_POLY_*</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/dice.h#L66"><code>GTE_DEPTH</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L52"><code>PLAYER_STATE</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L11"><code>SCORE_RECORD</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/hud.h"><code>include/dd/hud.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/hud.h#L11"><code>DISPLAY_EFFECT</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/hud.h#L21"><code>DEMO_DISPLAY_EFFECT</code></a>, HUD pass interfaces</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h"><code>include/dd/board.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L11"><code>CELL</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L27"><code>BOARD_TRIPLE</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/board.h#L22"><code>AI_STATE</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/effects.h"><code>include/dd/effects.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/effects.h#L16"><code>EFFECT_CLOCK</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/effects.h#L22"><code>EFFECT_HUD</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/effects.h#L29"><code>EFFECT_SELECTION</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/effects.h#L11"><code>EFFECT_FADE</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/psyq/api_int.h"><code>include/psyq/api_int.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/psyq/etc_int.h"><code>include/psyq/etc_int.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/psyq/api_int.h#L39"><code>HEADER</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/psyq/api_int.h#L8"><code>IntrChainEntry</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/psyq/etc_int.h#L14"><code>IntrCallback</code></a></td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="build-identities.html">&larr; B. Build identities</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="assembly.html">D. Assembly inventory &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

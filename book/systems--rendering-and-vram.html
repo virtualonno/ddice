@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D scene rendering, camera, and VRAM layout | Devil Dice Technical Reference</title>
+<meta name="description" content="Devil Dice renders into a 1024×512 PlayStation VRAM with alternating display/packet buffers, a 1024-bucket ordering table, resident TMD models...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--rendering-and-vram.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--rendering-and-vram.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3D scene rendering, camera, and VRAM layout | Devil Dice Technical Reference">
+<meta property="og:description" content="Devil Dice renders into a 1024×512 PlayStation VRAM with alternating display/packet buffers, a 1024-bucket ordering table, resident TMD models...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3D scene rendering, camera, and VRAM layout | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Devil Dice renders into a 1024×512 PlayStation VRAM with alternating display/packet buffers, a 1024-bucket ordering table, resident TMD models...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"3D scene rendering, camera, and VRAM layout","description":"Devil Dice renders into a 1024×512 PlayStation VRAM with alternating display/packet buffers, a 1024-bucket ordering table, resident TMD models...","url":"https://virtualonno.github.io/ddice/book/systems--rendering-and-vram.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"3D scene rendering, camera, and VRAM layout","item":"https://virtualonno.github.io/ddice/book/systems--rendering-and-vram.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 6. 3D scene rendering, camera, and VRAM layout</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 6</p>
+<h1 id="3d-scene-rendering-camera-and-vram-layout">3D scene rendering, camera, and VRAM layout</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;6.&quot;;">
+<p>Devil Dice renders into a 1024×512 PlayStation VRAM with alternating display/packet buffers, a 1024-bucket ordering table, resident TMD models, and hand-written GTE packet sorters. PAL changes the available CLUT bands and TIM slot arithmetic; it is not just a refresh-rate switch.</p>
+<h2 id="vram-and-resident-textures">VRAM and resident textures</h2>
+<p>The active framebuffer is 640×480 in NTSC and 640×511 in PAL interlaced mode. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h"><code>include/dd/main_config.h</code></a> places NTSC font, HUD, spark, and gallery CLUTs at rows 486, 500, 500, and 506. PAL moves font, HUD, and spark CLUTs to right-hand coordinates <code>(864,253)</code>, <code>(864,252)</code>, and <code>(864,250)</code>, and the gallery CLUT to <code>(768,505)</code>. PAL also reduces selected UV heights (<code>31</code> versus <code>32</code>) and the gallery tile height (<code>62</code> versus <code>64</code>) for the non-attract build. Help CLUTs use <code>(0,508)</code> for the compact bitmap path and <code>(640,190)</code> for accented Europe.</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 762.6 190.6" width="762.6" height="190.6" role="img" aria-label="PlayStation 1 MiB VRAM row bands (2,048 B/row)">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="381.3" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">PlayStation 1 MiB VRAM row bands (2,048 B/row)</text>
+<rect x="88.8" y="42" width="340" height="76" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x00000000</text>
+<text x="258.8" y="77" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Rows 0–479 (NTSC 640x480 + right texture pages)</text>
+<text x="258.8" y="90.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">960 KiB</text>
+<rect x="88.8" y="118" width="340" height="52" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="129" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x000F0000</text>
+<text x="80.8" y="167" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x00100000</text>
+<text x="258.8" y="141" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Rows 480–511 (NTSC CLUT band / PAL tail lines)</text>
+<text x="258.8" y="154.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">64 KiB</text>
+<path d="M 436.8 81.6 L 442.8 81.6 L 442.8 97.6 L 436.8 97.6" fill="none" stroke="#000000" stroke-width="1.0"/>
+<line x1="442.8" y1="89.6" x2="472.8" y2="89.6" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="92.8" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#000000">PAL right-hand CLUT rows 250–253 (x=864) (8 KiB)</text>
+<line x1="428.8" y1="158.6" x2="472.8" y2="158.6" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="161.8" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">Row 505–508 gallery &amp; help CLUTs</text>
+</svg>
+</div>
+<figcaption><strong>Figure 6.1:</strong> NTSC places UI CLUTs in rows 480–511; PAL expands the framebuffer to 511 lines and moves UI CLUTs to x=864 in rows 250–253.</figcaption>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L227"><code>load_full_board_texture()</code></a> places the board texture page at <code>GetTPage(1,0,640,256)</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L272"><code>apply_board_theme_texture()</code></a> uses themes 9–18 as repeated tiles and maps the larger theme range through the board image; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L281"><code>init_board_geometry_and_theme()</code></a> clamps any theme at 19. Flat themes 0–8 are generated by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L73"><code>apply_board_theme_colors()</code></a>: gray, random solid, four gradients, two checks, diagonal shading, and a random walk. The mode presets use themes 0, 19, 2, and 9 for Trial, Battle, Wars, and Puzzle respectively; Puzzle decades select themes 9 through 18.</p>
+<h2 id="double-buffering-and-ordering-tables">Double buffering and ordering tables</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L685"><code>init_display_ordering_tables()</code></a> binds two <code>GsOT</code> records to <code>ordering_tags[2][1024]</code> and sets their length to 10. The packet arenas are <code>PACKET packets[2][120000]</code>. Each frame selects <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_002.c#L7"><code>GsGetActiveBuff()</code></a>, sets the corresponding work base, clears the OT, submits geometry, waits with <code>VSync(0)</code>, calls <code>ResetGraph(1)</code> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_010.c#L7"><code>GsSwapDispBuff()</code></a>, then draws the selected OT.</p>
+<p><code>ot_first</code> and <code>ot_limit</code> bound the active bucket range. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c#L25"><code>compact_ordering_table_range()</code></a> walks from <code>ot_first</code> down to <code>ot_limit</code>, removes tags that still point to their own bucket, and relinks surviving packet chains at the end of the tag storage. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c#L11"><code>compact_ordering_table()</code></a> is the full 1024-bucket version; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c#L39"><code>relink_ordering_table_ends()</code></a> is preservation code for repairing both ends. The active gameplay path uses the range compactor before drawing.</p>
+<h2 id="mesh-packet-sorters">Mesh packet sorters</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/mesh_packets.c"><code>src/MAIN/fx/mesh_packets.c</code></a> uses Sony Runtime Library GTE (<code>LIBGTE</code>) calls, not inline GTE assembly. <code>sort_mesh_f3()</code> and <code>sort_mesh_f4()</code> call <code>RotAverageNclip3/4</code>, reject negative clip or nonpositive clip values, copy source color, and link a flat packet using tag command sizes 4 and 5. <code>sort_lit_mesh_f4()</code> calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gte/smp.s#L98"><code>NormalColorCol()</code></a> with the source normal; <code>sort_translucent_lit_mesh_f4()</code> sets semitransparency on the packet before lighting.</p>
+<p><code>sort_lit_mesh_ft4()</code> and <code>sort_translucent_lit_mesh_ft4()</code> initialize neutral RGB 128 modulation, copy four UV words, light, and link textured packet command size 9. <code>sort_mesh_ft4()</code> is the unlit textured variant. Die-face sorters additionally cache projected coordinates in <code>DICE_MODEL.flat[face]</code> and <code>DICE_MODEL.polygons[face]</code>, store <code>depth[face]</code> and <code>depth[0]</code>, and return the original packet pointer without advancing it when clipping rejects the face. The translucent die sorter uses <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gte/cmb_02.s#L9"><code>RotAverage4</code></a> rather than the backface-culling <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gte/cmb_07.s#L10"><code>RotAverageNclip4</code></a> path.</p>
+<h2 id="cameras-and-staggered-dice">Cameras and staggered dice</h2>
+<p><code>resource_camera.c</code> stores pitch, yaw, target <code>(x,y,z)</code>, distance, and camera auxiliary state in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L33"><code>RESOURCE_CAMERA</code></a>. Front, side, back, and above presets use mode-specific pitch/distance/target-height constants; front, side, and back center at <code>width * 530, depth * 530</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_camera.c#L56"><code>update_resource_view()</code></a> clamps pitch to <code>-1016..0</code>, distance to <code>5000..45000</code>, normalizes yaw modulo 4096, and constructs the <code>GsRVIEW2</code> using fixed-point sine/cosine.</p>
+<p><code>render.c</code> updates rolling dice every frame. Standing dice reuse cached face packets. Sinking dice update local-screen matrices only when <code>ginfo.frame % 5 == die_index % 5</code>; theme 19 additionally calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/render.c#L99"><code>update_flattened_die_screen_matrix()</code></a>, which halves Y for faces 1/6, Z for 2/5, or X for 3/4. The stagger is paired with sink-height and lighting updates, preserving packet and GTE budget under large matches.</p>
+<p>The renderer is a fixed-resource scheduler: resident assets, PAL CLUT relocation, two packet arenas, 1024 OT buckets, and five-phase sinking updates are coupled constraints.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h"><code>include/dd/main_config.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a></td><td>VRAM/asset constants</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c"><code>src/MAIN/hud/display.c</code></a></td><td>board theme and OT initialization</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c"><code>src/MAIN/fx/ordering_table.c</code></a></td><td>compaction/relinking</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/mesh_packets.c"><code>src/MAIN/fx/mesh_packets.c</code></a></td><td>custom GTE packet sorters</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/render.c"><code>src/MAIN/render.c</code></a>, <code>resource_camera.c</code></td><td>die matrices and camera presets</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--frame-loop-and-timing.html">&larr; 5. Frame loop, pacing accumulator, and ordering tables</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--character-mime-animation.html">7. Character MIME vertex-morph animation &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected-component matching, chains, and scoring | Devil Dice Technical Reference</title>
+<meta name="description" content="A die does not clear because another die has the same face somewhere on the board.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--matching-chains-and-scoring.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--matching-chains-and-scoring.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Connected-component matching, chains, and scoring | Devil Dice Technical Reference">
+<meta property="og:description" content="A die does not clear because another die has the same face somewhere on the board.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Connected-component matching, chains, and scoring | Devil Dice Technical Reference">
+<meta name="twitter:description" content="A die does not clear because another die has the same face somewhere on the board.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Connected-component matching, chains, and scoring","description":"A die does not clear because another die has the same face somewhere on the board.","url":"https://virtualonno.github.io/ddice/book/systems--matching-chains-and-scoring.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Connected-component matching, chains, and scoring","item":"https://virtualonno.github.io/ddice/book/systems--matching-chains-and-scoring.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 13. Connected-component matching, chains, and scoring</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 13</p>
+<h1 id="connected-component-matching-chains-and-scoring">Connected-component matching, chains, and scoring</h1>
+</header>
+<section class="chapter-lead">
+<p>A die does not clear because another die has the same face somewhere on the board. The landing cell starts a four-neighbor recursive flood fill, with signed <code>CELL.value</code> markers preserving the visited set. Face 1 is a separate adjacency-triggered sweep. Only after the group has passed its cardinality test does the game start sinks, synchronize chain numbers, dispatch score or damage, and update mode records.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#the-match-transaction">The match transaction</a></li>
+<li><a href="#happy-one">Happy One</a></li>
+<li><a href="#sink-lifecycle-and-chain-refill">Sink lifecycle and chain refill</a></li>
+<li><a href="#mode-specific-rewards">Mode-specific rewards</a></li>
+<li><a href="#popup-trajectory-and-credit-boundary">Popup trajectory and credit boundary</a></li>
+<li><a href="#result-grades">Result grades</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;13.&quot;;">
+<h2 id="the-match-transaction">The match transaction</h2>
+<p><code>resolve_dice_group_match(player, x, y)</code> reads <code>group = board_squares[y][x].value / 1000</code>. Group 1 first calls <code>any_adjacent_cell_matches_die_state(x, y, -1)</code>; without an adjacent sinking die there is no Happy One clear. For groups 2 through 6 it calls <code>mark_and_count_connected_dice(x, y, 1, group)</code>. A count below <code>group</code> is a no-match, but the visited values are still normalized before return.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L147"><code>mark_and_count_connected_dice()</code></a> is deliberately recursive and uses the board as its mark array. It returns <code>count - 1</code> immediately when the cell is already negative, or when its die is <code>state == -2</code> and has the half-transparent attribute <code>0x40000000</code>. Otherwise it negates <code>CELL.value</code>, then visits up, down, left, and right only when the neighbor&#39;s thousands digit equals <code>group</code>. The negative marker is therefore both “visited” and “eligible for activation”; it does not mean the die has already been removed. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L325"><code>normalize_board_cell_values()</code></a> restores every negative value after the result-specific work.</p>
+<p>The successful branch calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L76"><code>activate_marked_dice_and_announce_chain()</code></a>. That routine scans the active die pool backward, starts or extends every marked die, emits distance-based spark delays, finds the largest existing <code>chain_extension_count</code>, and assigns that chain to all marked dice outside Puzzle mode. It writes <code>players[player].combo</code>, updates <code>best_chain</code>, chooses the chain voice sequence, and in Trial shows the chain panel. The return value is the number of marked dice whose sink activation had an immediate effect.</p>
+<h2 id="happy-one">Happy One</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c#L330"><code>clear_eligible_ones_and_announce()</code></a> is not a component flood fill. <code>dice_cleanup.c</code> scans the pool for face-1 dice that are standing or opaque-rising, excludes the triggering player&#39;s own ridden die, and uses <code>reserve_player_face_slot()</code>/<code>find_player_face_slot()</code> only where the active mode has face slots. It clears the eligible ones through the same die removal/sink machinery, and the caller starts <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/sprite_setup.c#L161"><code>start_die_digit_effect()</code></a> when at least one was swept. In Wars, the sweep stops when the target&#39;s mode counter reaches the active-player health cap; the sweep is therefore not “all face ones regardless of mode”. The trigger is the existence of an adjacent die in <code>state == -1</code>, not adjacency to any negative cell marker.</p>
+<p>The exclusion matters: a player&#39;s own face-1 die is not swept merely because it is next to the sinking trigger. The other player can lose eligible ones, and Battle&#39;s face-slot pairing can zero the opponent&#39;s matched slot after the claim is reserved.</p>
+<h2 id="sink-lifecycle-and-chain-refill">Sink lifecycle and chain refill</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c#L307"><code>start_or_extend_die_sink()</code></a> handles a standing or rising die. A standing die changes to <code>state = -1</code>, initializes <code>timer = 8 * VIDEO_HZ</code>, and begins its clear effect. At <code>timer == 4 * VIDEO_HZ</code>, it sets <code>0x40000000</code>, making the die half-transparent; after that point <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/render.c#L49"><code>set_die_ambient_by_index()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/render.c#L99"><code>update_flattened_die_screen_matrix()</code></a> use the translucent path. The Y coordinate is <code>1500 - timer * 1000 / (8 * VIDEO_HZ)</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c#L258"><code>remove_die_from_board_with_sound_cleanup()</code></a> removes the board contribution, detaches riders, stops tracked audio, and returns the pool slot to the inactive state.</p>
+<p>A repeat activation of a sinking die resets or extends the countdown. <code>chain_extension_count</code> increments up to 999 and the timer gains 50 frames in NTSC or 42 in PAL, clamped to <code>8 * VIDEO_HZ</code>. This is a refill of the existing sink, not a second die. A rising die promoted directly into a match receives the four-times promotion used by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c#L307"><code>start_or_extend_die_sink()</code></a> before its normal sink countdown. Render matrix updates for sinking dice are staggered by <code>ginfo.frame % 5 == die_index % 5</code>; the five-frame phase is an actual workload partition, not a visual-only random delay.</p>
+<figure class="diagram-figure dsl-timing">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 664.8 273.2" width="664.8" height="273.2" role="img" aria-label="Sinking die and chain timing">
+<defs>
+<marker id="tm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="332.4" y="18" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Sinking die and chain timing</text>
+<line x1="102.7" y1="50" x2="102.7" y2="249.2" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="102.7" y="44" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">0</text>
+<line x1="210.7" y1="50" x2="210.7" y2="249.2" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="210.7" y="44" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">96</text>
+<line x1="318.7" y1="50" x2="318.7" y2="249.2" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="318.7" y="44" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">192</text>
+<line x1="426.7" y1="50" x2="426.7" y2="249.2" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="426.7" y="44" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">288</text>
+<line x1="534.7" y1="50" x2="534.7" y2="249.2" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="534.7" y="44" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">384</text>
+<line x1="642.7" y1="50" x2="642.7" y2="249.2" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="642.7" y="44" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">480</text>
+<text x="642.7" y="264.2" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9" font-style="italic" fill="#444444">(frames)</text>
+<line x1="12" y1="50" x2="642.7" y2="50" stroke="#000000" stroke-width="0.6"/>
+<text x="92.7" y="75" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">NTSC_60Hz</text>
+<line x1="12" y1="98" x2="642.7" y2="98" stroke="#000000" stroke-width="0.6"/>
+<text x="92.7" y="123" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">PAL_50Hz</text>
+<line x1="12" y1="170" x2="642.7" y2="170" stroke="#000000" stroke-width="0.6"/>
+<text x="92.7" y="226.2" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">Stagger_Mod5</text>
+<line x1="12" y1="249.2" x2="642.7" y2="249.2" stroke="#000000" stroke-width="0.8"/>
+<rect x="102.7" y="58" width="540" height="28" fill="#dcdcdc" stroke="#000000" stroke-width="1.0"/>
+<text x="372.7" y="75.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.2" fill="#000000">opaque sink to removal</text>
+<rect x="102.7" y="106" width="450" height="28" fill="#f0f0f0" stroke="#000000" stroke-width="1.0"/>
+<text x="327.7" y="123.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.2" fill="#000000">opaque sink to removal</text>
+<rect x="102.7" y="209.2" width="12" height="28" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="108.7" y="226.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">1</text>
+<path d="M 372.7 86 L 372.7 154 L 108.7 154 L 108.7 209.2" fill="none" stroke="#000000" stroke-width="0.9" stroke-dasharray="3,2" marker-end="url(#tm-arr-0)"/>
+<rect x="188.5" y="147" width="104.4" height="14" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="240.7" y="157" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.6" font-style="italic" fill="#000000">ginfo.frame modulo 5</text>
+<path d="M 110.7 209.2 L 110.7 203.2 L 126.7 203.2 L 126.7 197.2" fill="none" stroke="#555555" stroke-width="0.8"/>
+<rect x="118.7" y="178" width="127.4" height="19.2" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="124.7" y="189.3" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.6" fill="#000000">1. matrix and height phase</text>
+</svg>
+</div>
+<figcaption><strong>Figure 13.1:</strong> Sinking die and chain timing</figcaption>
+</figure>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">sink_height:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="1500 - frac(timer * 1000, 8 * VIDEO_HZ)"><mrow><mn>1500</mn><mo>−</mo><mfrac><mrow><mi>timer</mi><mo>·</mo><mn>1000</mn></mrow><mrow><mn>8</mn><mo>·</mo><msub><mi>VIDEO</mi><mi>HZ</mi></msub></mrow></mfrac></mrow></math></div>
+<div class="math-row"><span class="math-label">trial_score:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="face * count * (combo + 1)"><mrow><mrow><mi>face</mi><mo>·</mo><mi>count</mi></mrow><mo>·</mo><mrow><mo>(</mo><mrow><mi>combo</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow></math></div>
+<div class="math-row"><span class="math-label">wars_damage:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="face * (chain + 1)"><mrow><mi>face</mi><mo>·</mo><mrow><mo>(</mo><mrow><mi>chain</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow></math></div>
+</div>
+<h2 id="mode-specific-rewards">Mode-specific rewards</h2>
+<p>For Trial (<code>ginfo.mode == 0</code>), a group of face <code>group</code> and size <code>count</code> produces:</p>
+<pre class="listing"><code class="language-text">score = group * count * (players[player].combo + 1)
+</code></pre>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/popup_spawn.c#L141"><code>dispatch_die_score_or_damage_popups()</code></a> first tries to allocate a <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/hud.h#L72"><code>SCORE_POPUP</code></a>; if all 30 slots are occupied, it adds directly to <code>score_pending[0]</code>. <code>best_match_score</code> is updated with the unmultiplied popup amount after the combo multiplier has been applied.</p>
+<p>Battle (<code>ginfo.mode == 1</code>) does not use Trial&#39;s score formula. It calls <code>reserve_player_face_slot(player, group)</code>, which refuses a duplicate face, refuses a slot already at 7, and stores the reserved face as a negative mode counter. Once the group clears, the player&#39;s positive slot advances; if the opponent has the same face, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/number_draw.c#L192"><code>trigger_player_slot_hud_alert()</code></a> runs and the opponent&#39;s slot is zeroed. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L7"><code>check_six_face_tally_winner()</code></a> later counts slots equal to 2 and declares the six-face result.</p>
+<p>Wars (<code>ginfo.mode == 2</code>) uses <code>group * count</code> for the initial damage dispatch when no sink activation supplied a chain result. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/popup_spawn.c#L141"><code>dispatch_die_score_or_damage_popups()</code></a> divides the amount among every active opponent except the source and, in the multiplayer branch, except the <code>kind</code> parameter&#39;s excluded player. It caps each per-opponent amount at 98; when no popup slot is available it subtracts directly from <code>health_pending</code>. A chain refill can separately dispatch <code>face * (chain_extension_count + 1)</code> when a sinking die is displaced.</p>
+<p>Puzzle (<code>ginfo.mode == 3</code>) does not dispatch Trial score. <code>mode_counters[7]</code> is the remaining-step count; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/puzzle_projection.c#L36"><code>finish_die_move_at_cell()</code></a> decrements it on a completed move and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L38"><code>check_round_end_and_update_player_audio()</code></a> ends the round when it reaches zero or every pool slot is inactive/sinking. <code>stage_completion.c</code> records the Puzzle status rather than a score popup.</p>
+<h2 id="popup-trajectory-and-credit-boundary">Popup trajectory and credit boundary</h2>
+<p><code>score_popups[30]</code> is initialized by <code>popup_spawn.c</code>. Trial score popups use states <code>5 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 0</code>: state 5 sets radius and intensity; state 1 waits through <code>fade</code>; state 2 moves first on a 20-step curved arc and then on 25 triangular interpolation steps toward <code>(0,-180)</code>; state 3 adds <code>amount</code> to <code>score_pending[0]</code>. Wars health popups use <code>5 -&gt; 6 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 4 -&gt; 0</code>, with the 15-step arc and the same 25-step triangular homing segment. The visible travel ends before the pending score or health is credited; <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/score_popups.c#L155"><code>update_and_draw_score_popups()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/score_popups.c#L14"><code>update_and_draw_player_health_popups()</code></a> perform that credit in state 3.</p>
+<h2 id="result-grades">Result grades</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc#L210"><code>grade_result_metric()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc"><code>src/MAIN/fragments/result_display.inc</code></a> returns numeric grades 0 through 4, displayed as X, A, B, C, and D:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Metric (<code>kind</code>)</th><th class="align-right">X</th><th class="align-right">A</th><th class="align-right">B</th><th class="align-right">C</th><th class="align-right">D</th></tr>
+</thead>
+<tbody>
+<tr><td>score</td><td class="align-right"><code>&gt;=100000</code></td><td class="align-right"><code>&gt;=50000</code></td><td class="align-right"><code>&gt;=10000</code></td><td class="align-right"><code>&gt;=1000</code></td><td class="align-right">otherwise</td></tr>
+<tr><td>best chain</td><td class="align-right"><code>&gt;=50</code></td><td class="align-right"><code>&gt;=30</code></td><td class="align-right"><code>&gt;=10</code></td><td class="align-right"><code>&gt;=5</code></td><td class="align-right">otherwise</td></tr>
+<tr><td>best match</td><td class="align-right"><code>&gt;=3000</code></td><td class="align-right"><code>&gt;=500</code></td><td class="align-right"><code>&gt;=250</code></td><td class="align-right"><code>&gt;=100</code></td><td class="align-right">otherwise</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc#L251"><code>calculate_packed_result_grades()</code></a> stores the three numeric grades as hundreds, tens, and units. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc#L258"><code>format_packed_result_grades()</code></a> turns those digits into letters, while <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc#L277"><code>get_packed_result_grade_tier()</code></a> compares the complete triple: all X is tier 5, all better than B is tier 4, all better than C is tier 3, and so on. The record screen compares this aggregate tier rather than treating the score digit as the whole result.</p>
+<p>Matching is a signed flood fill followed by a mode dispatch. The exact order—mark, activate, synchronize chain, dispatch reward, update records, normalize—is part of the game&#39;s semantics; changing it changes both visible chain timing and persistent grades.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c"><code>src/MAIN/player/player_flags.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L167"><code>resolve_dice_group_match()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L147"><code>mark_and_count_connected_dice()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c#L76"><code>activate_marked_dice_and_announce_chain()</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c"><code>src/MAIN/dice/dice_cleanup.c</code></a></td><td>sink lifecycle, Happy One sweep, face-slot reservation</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/score_popups.c"><code>src/MAIN/score/score_popups.c</code></a>, <code>popup_spawn.c</code>, <code>popup_draw.c</code></td><td>30-slot popup state machines</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/popup_text.c"><code>src/MAIN/score/popup_text.c</code></a>, <code>number_draw.c</code></td><td>popup labels and numeric rendering</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc"><code>src/MAIN/fragments/result_display.inc</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fragments/result_display.inc#L210"><code>grade_result_metric()</code></a>, packed grade helpers</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/game_mode_dispatch.c"><code>src/MAIN/menu/game_mode_dispatch.c</code></a>, <code>round_tallies.c</code>, <code>stage_completion.c</code></td><td>Trial, Battle, Wars, and Puzzle result consumers</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--board-dice-and-movement.html">&larr; 12. Board grid, die orientation, and player movement</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--game-modes-and-spawning.html">14. Mode rules, die spawning, and difficulty tables &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

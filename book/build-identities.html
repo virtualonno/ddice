@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build identities | Devil Dice Technical Reference</title>
+<meta name="description" content="This appendix records the permanent binary identities of all 47 PlayStation executables across the Japan (SCPS-10051), North America (SLUS-00672)...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/build-identities.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/build-identities.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build identities | Devil Dice Technical Reference">
+<meta property="og:description" content="This appendix records the permanent binary identities of all 47 PlayStation executables across the Japan (SCPS-10051), North America (SLUS-00672)...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build identities | Devil Dice Technical Reference">
+<meta name="twitter:description" content="This appendix records the permanent binary identities of all 47 PlayStation executables across the Japan (SCPS-10051), North America (SLUS-00672)...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Build identities","description":"This appendix records the permanent binary identities of all 47 PlayStation executables across the Japan (SCPS-10051), North America (SLUS-00672)...","url":"https://virtualonno.github.io/ddice/book/build-identities.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Build identities","item":"https://virtualonno.github.io/ddice/book/build-identities.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix B. Build identities</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix B</p>
+<h1 id="build-identities">Build identities</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;B.&quot;;">
+<p>This appendix records the permanent binary identities of all <strong>47 PlayStation executables</strong> across the Japan (<code>SCPS-10051</code>), North America (<code>SLUS-00672</code>), and Europe (<code>SCES-01312</code>) retail releases, together with pinned toolchain digests, startup objects, code sizes, and regional asset differences.</p>
+<h2 id="complete-47-executable-sha-256-registry">Complete 47-executable SHA-256 registry</h2>
+<p>Every executable below loads at <code>0x80090000</code> behind a <code>0x800</code>-byte <code>PS-X EXE</code> header with stack top <code>0x801FFFF0</code>.</p>
+<h3 id="north-america-slus-00672-ntsc-uc-60-hz--14-executables">North America (<code>SLUS-00672</code>, NTSC-U/C 60 Hz — 14 executables)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Component</th><th>Disc path</th><th>Command file</th><th>Startup</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SLUS</code></td><td><code>SLUS_006.72</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/SLUS.LNK"><code>src/SLUS/SLUS.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>68095a21423f3164ae95101e97b8e68967d545cca3521f1fee78b2fb0ea30985</code></td></tr>
+<tr><td><code>MAIN</code></td><td><code>MAIN.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN.LNK"><code>src/MAIN/MAIN.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>05b0d50a7584352cd068470e6b631c06aa8ca6f946e9ecce078fc3e3f57a2093</code></td></tr>
+<tr><td><code>DEMO1</code></td><td><code>DEMO1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>e57585ed7129c623d3edd2c4ba197698ec0c8bb0df3541662e1ecbeabc4390ee</code></td></tr>
+<tr><td><code>DEMO2</code></td><td><code>DEMO2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>c103c1f78a5badd04e312e5c1c05c00ffee7f070126b11bef10eb582dae22101</code></td></tr>
+<tr><td><code>DEMO3</code></td><td><code>DEMO3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>7f96c05e2e952400943dc86f7865ee082774f2e6caddda5b7aef4a4be9199b51</code></td></tr>
+<tr><td><code>DEMO4</code></td><td><code>DEMO4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>e8ee63216ce86fa043f1c422e41481be7b018e5f294ac92f0491f6585d2bee98</code></td></tr>
+<tr><td><code>TITLE1</code></td><td><code>TITLE1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>63cdf2f55932dfd16a6dee0e07d9080ac59fd36d009326b19f22be37d4a15b7e</code></td></tr>
+<tr><td><code>TITLE2</code></td><td><code>TITLE2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>893a9d6227ec070517027789bbb7f8e320e5f45f614743c34772e76421e22b98</code></td></tr>
+<tr><td><code>TITLE3</code></td><td><code>TITLE3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>7f64d21584d145d0d0386b144f2f3a8d11f618b1dbad93d490a8f351bdbd20ae</code></td></tr>
+<tr><td><code>TITLE4</code></td><td><code>TITLE4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>380081b2d1d934b4152c96127482dcff20df0d2b348cd66044e1499dd8c7ae37</code></td></tr>
+<tr><td><code>MOVIE1</code></td><td><code>MOVIE1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>213c24799f3727a6223a67350a3706200b4621042523d3a2e218ce94fa24ab1d</code></td></tr>
+<tr><td><code>MOVIE2</code></td><td><code>MOVIE2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>a9769abd538513b9238eaed20d2fc4809d2925de6ac696d04bc1c4117f4bdbca</code></td></tr>
+<tr><td><code>MOVIE3</code></td><td><code>MOVIE3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>e35e9943b71e4d917970cc5f1454fb01216d5dd745401d2bc0b18dfab615e31a</code></td></tr>
+<tr><td><code>MOVIE4</code></td><td><code>MOVIE4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>f0aacac70a654baac4630e7e400c0e7a0fbe1b899090fb4bf50c130f590f2a62</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="japan-scps-10051-ntsc-j-60-hz--14-executables">Japan (<code>SCPS-10051</code>, NTSC-J 60 Hz — 14 executables)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Component</th><th>Disc path</th><th>Command file</th><th>Startup</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SCPS</code></td><td><code>SCPS_100.51</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/SLUS.LNK"><code>src/SLUS/SLUS.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>db787b20a015b382ba9a5441bb4f29314a435640527ca2cfb263048e5724d26d</code></td></tr>
+<tr><td><code>MAIN_JP</code></td><td><code>MAIN.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN.LNK"><code>src/MAIN/MAIN.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>9dd824843390c3dfa5e9b9ff5cf2b26d65694dc63259a70eb59323b4254e88e5</code></td></tr>
+<tr><td><code>DEMO1_JP</code></td><td><code>DEMO1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>8861b4352dd320688fd3b79897fec8608792a8765e39236c02fc11b0a1cad10d</code></td></tr>
+<tr><td><code>DEMO2_JP</code></td><td><code>DEMO2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>e86f93a1f1e4a90e01336668465f747552f11df5044d7b1533d229d0d1c4dcac</code></td></tr>
+<tr><td><code>DEMO3_JP</code></td><td><code>DEMO3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>74e98f2ca20d7bcf4111d4903da2b3ae98b4b09d2e43a4089abbd603f29eb09f</code></td></tr>
+<tr><td><code>DEMO4_JP</code></td><td><code>DEMO4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>82768d109d034258a72e7085ac1d18a164d8cf218c9792eaa41e934b8eea965b</code></td></tr>
+<tr><td><code>TITLE1_JP</code></td><td><code>TITLE1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>4f26995bb64afd24c51383cc21c182f33bdfedd7c6cd75cd920eebb691a8f3e5</code></td></tr>
+<tr><td><code>TITLE2_JP</code></td><td><code>TITLE2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>bdcfc8c6347b3f1b636cd07d417dae5286deb27e29469561cb465b88c8690cb6</code></td></tr>
+<tr><td><code>TITLE3_JP</code></td><td><code>TITLE3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>07b8f5e3765693083a9c1ace0f30c36c13cd7c10ee3be6baa3157bdd22092f9a</code></td></tr>
+<tr><td><code>TITLE4_JP</code></td><td><code>TITLE4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>e2ba8c50b83dda737923812a77f27fca0e91b0fc07ee92e435a3e3e179cd262f</code></td></tr>
+<tr><td><code>MOVIE1_JP</code></td><td><code>MOVIE1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>3e6c575d7149e3d5a8853649b3cc4bb42767bdd9be188167bb4462d65f635e97</code></td></tr>
+<tr><td><code>MOVIE2_JP</code></td><td><code>MOVIE2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>b7b55b84e7343599616eb6591ff5e01d29ea99ad4fae794fdce81922c5452dbf</code></td></tr>
+<tr><td><code>MOVIE3_JP</code></td><td><code>MOVIE3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>cb7366d39f1fe45ea8b57f4fe304dab50ff5b0ad3440d0536525187fbebd78ed</code></td></tr>
+<tr><td><code>MOVIE4_JP</code></td><td><code>MOVIE4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>dae4ed4c23db633eb2bd22e4291079ec1b171124a99634ee8ef6cf3f1024e8f3</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="europe-sces-01312-pal-50-hz--19-executables">Europe (<code>SCES-01312</code>, PAL 50 Hz — 19 executables)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Component</th><th>Disc path</th><th>Command file</th><th>Startup</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SCES</code></td><td><code>SCES_013.12</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/SLUS.LNK"><code>src/SLUS/SLUS.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>44c6957501e0db6bf34aa4befb31b7377a444ab18ed4e75af2bdcc261765a9e7</code></td></tr>
+<tr><td><code>MAIN_EU_LANGS</code></td><td><code>MAIN/LANGS.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU_LANGS.LNK"><code>src/MAIN/MAIN_EU_LANGS.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>a4352a5e810cc4e8305197688c441553c0e6b389b81aa326d3f69793223dcaf7</code></td></tr>
+<tr><td><code>MAIN_EU_UK</code></td><td><code>MAIN/UK.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU.LNK"><code>src/MAIN/MAIN_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>dd00d43a1720a5cd1d8ad84b605c6295328befcbd3f03fcef9ec9e3d620cb9df</code></td></tr>
+<tr><td><code>MAIN_EU_FR</code></td><td><code>MAIN/FR.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU.LNK"><code>src/MAIN/MAIN_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>cfc91bb983259f6f20f6e9277aec9657f01ae76f3b0a07c0550a1b7ddb70ebf8</code></td></tr>
+<tr><td><code>MAIN_EU_DE</code></td><td><code>MAIN/DE.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU.LNK"><code>src/MAIN/MAIN_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>e5d5fa7d07ae038fbb749ef085e1b60667f3379173550384ea3cc7c5fc934280</code></td></tr>
+<tr><td><code>MAIN_EU_IT</code></td><td><code>MAIN/IT.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU.LNK"><code>src/MAIN/MAIN_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>75089badadb0d0699245cb097bcca670952b947c0866df28576199547a4f33a9</code></td></tr>
+<tr><td><code>MAIN_EU_SP</code></td><td><code>MAIN/SP.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU.LNK"><code>src/MAIN/MAIN_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>82669d9422d753534ddf30dbd6bdbeba39a0e0f7898283c5666f26344147f3c0</code></td></tr>
+<tr><td><code>DEMO1_EU</code></td><td><code>DEMO1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO_EU.LNK"><code>src/DEMO/DEMO_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>f55515e2babac4572e52f95b48255debdc7badb47d6bdd73406a84161141a182</code></td></tr>
+<tr><td><code>DEMO2_EU</code></td><td><code>DEMO2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO_EU.LNK"><code>src/DEMO/DEMO_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>0d187eac6e988c24ca19285d52f90b03df37658f5402ab0f5129953954f179a7</code></td></tr>
+<tr><td><code>DEMO3_EU</code></td><td><code>DEMO3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO_EU.LNK"><code>src/DEMO/DEMO_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>8a1bc3ea55ccf054f064bd3e4180e986abc9902646adadacc5a5f339aa5735bc</code></td></tr>
+<tr><td><code>DEMO4_EU</code></td><td><code>DEMO4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO_EU.LNK"><code>src/DEMO/DEMO_EU.LNK</code></a></td><td><code>LIBSN</code></td><td class="cell-hash"><code>0c872d15721c39934271078b78ad7ff4339bfda0582deadf35fc0184ac906f4b</code></td></tr>
+<tr><td><code>TITLE1_EU</code></td><td><code>TITLE1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>2b2358e106330599599eea4a37e980c643882959475fe3582ecc5438881d29a9</code></td></tr>
+<tr><td><code>TITLE2_EU</code></td><td><code>TITLE2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>0e3a8047c0760062ebbe4cfb77fa2061531d31aea8f1f081bb141a0d97785caa</code></td></tr>
+<tr><td><code>TITLE3_EU</code></td><td><code>TITLE3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>864d7d37fc95ff3231bae711baa054d8468570770dd23ba185ca1532c2de6db1</code></td></tr>
+<tr><td><code>TITLE4_EU</code></td><td><code>TITLE4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>1a5d278549de7008d6edd9669e04e35c89aa68905108525c4ec2d66a17b090ef</code></td></tr>
+<tr><td><code>MOVIE1_EU</code></td><td><code>MOVIE1.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>5aa892ba0849955dd9494b74a61d0f93724fc62a99bca1f7ade92cf89f06bb4a</code></td></tr>
+<tr><td><code>MOVIE2_EU</code></td><td><code>MOVIE2.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>f9bcde3f211b11d8680c6bdfdf5f3cc10657263cc2f2640563b901c682478095</code></td></tr>
+<tr><td><code>MOVIE3_EU</code></td><td><code>MOVIE3.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>623be191d612a7623b675555e6e381709e4f67fa470bb8466f2d15e10cef0ffc</code></td></tr>
+<tr><td><code>MOVIE4_EU</code></td><td><code>MOVIE4.EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td class="cell-hash"><code>734922d32fdb5f223b908a9da9a9ec789e5179c22d97693b6c4df52b29d5a675</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="pinned-psyq-41-game-toolchain-digests">Pinned PsyQ 4.1 game toolchain digests</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tool</th><th>Role</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CPPPSX.EXE</code></td><td>C preprocessor</td><td class="cell-hash"><code>2eef12fc06c6f02844e2679d3fb42dab88886b84a1a7ca1fb01cc713c466c78d</code></td></tr>
+<tr><td><code>CC1PSX.EXE</code></td><td><code>cygnus-2.7.2-970404</code> MIPS C compiler (<code>-O3 -G8</code>)</td><td class="cell-hash"><code>17b0d9dc6a80b2aaec90f912bb442321ec8bc5cecaf7071f5bd187e1d6525d49</code></td></tr>
+<tr><td><code>ASPSX.EXE</code></td><td>SN Systems MIPS assembler 2.67</td><td class="cell-hash"><code>44103a7e64432095d0795e434232aa8deabeade393063f56e00ce0d329382df7</code></td></tr>
+<tr><td><code>DMPSX.EXE</code></td><td>GTE macro post-processor 3.03</td><td class="cell-hash"><code>d651d94d7a346d8e723436ce3264a5d3c29f52eb0874e8e4927811c38e8936a9</code></td></tr>
+<tr><td><code>ASMPSX.EXE</code></td><td>SN Systems standalone assembler 2.42 (<code>2mbyte.s</code>)</td><td class="cell-hash"><code>48dbf425831d4c7d7086e12ce6ab92c92770ebbea4d2939e0d0f8e8b2abfd74f</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="representative-executable-matrix">Representative executable matrix</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Family</th><th>Region</th><th>Startup</th><th class="align-right">Own code</th><th class="align-right">Library code</th><th class="align-right">File size</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SCPS</code></td><td>JP</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">9,088 B</td><td class="align-right">63,276 B</td><td class="align-right">88,064 B</td></tr>
+<tr><td><code>SLUS</code></td><td>US</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">9,144 B</td><td class="align-right">63,276 B</td><td class="align-right">88,064 B</td></tr>
+<tr><td><code>SCES</code></td><td>EU</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">11,876 B</td><td class="align-right">67,708 B</td><td class="align-right">96,256 B</td></tr>
+<tr><td><code>MAIN_JP</code></td><td>JP</td><td><code>LIBSN</code></td><td class="align-right">469,336 B</td><td class="align-right">161,504 B</td><td class="align-right">700,416 B</td></tr>
+<tr><td><code>MAIN</code></td><td>US</td><td><code>LIBSN</code></td><td class="align-right">471,672 B</td><td class="align-right">157,552 B</td><td class="align-right">729,088 B</td></tr>
+<tr><td><code>MAIN_EU_UK</code></td><td>EU</td><td><code>LIBSN</code></td><td class="align-right">483,284 B</td><td class="align-right">157,616 B</td><td class="align-right">720,896 B</td></tr>
+<tr><td><code>MAIN_EU_LANGS</code></td><td>EU</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">482,040 B</td><td class="align-right">157,532 B</td><td class="align-right">718,848 B</td></tr>
+<tr><td><code>DEMO1_JP</code></td><td>JP</td><td><code>LIBSN</code></td><td class="align-right">350,388 B</td><td class="align-right">154,704 B</td><td class="align-right">733,184 B</td></tr>
+<tr><td><code>DEMO1</code></td><td>US</td><td><code>LIBSN</code></td><td class="align-right">350,212 B</td><td class="align-right">154,704 B</td><td class="align-right">731,136 B</td></tr>
+<tr><td><code>DEMO1_EU</code></td><td>EU</td><td><code>LIBSN</code></td><td class="align-right">387,084 B</td><td class="align-right">157,168 B</td><td class="align-right">690,176 B</td></tr>
+<tr><td><code>TITLE1_JP</code></td><td>JP</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">2,908 B</td><td class="align-right">71,996 B</td><td class="align-right">159,744 B</td></tr>
+<tr><td><code>TITLE1</code></td><td>US</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">5,220 B</td><td class="align-right">71,996 B</td><td class="align-right">161,792 B</td></tr>
+<tr><td><code>TITLE1_EU</code></td><td>EU</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">3,508 B</td><td class="align-right">71,996 B</td><td class="align-right">161,792 B</td></tr>
+<tr><td><code>MOVIE1_JP</code></td><td>JP</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">3,088 B</td><td class="align-right">71,996 B</td><td class="align-right">159,744 B</td></tr>
+<tr><td><code>MOVIE1</code></td><td>US</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">5,504 B</td><td class="align-right">71,996 B</td><td class="align-right">163,840 B</td></tr>
+<tr><td><code>MOVIE1_EU</code></td><td>EU</td><td><code>2MBYTE.OBJ</code></td><td class="align-right">3,680 B</td><td class="align-right">71,996 B</td><td class="align-right">161,792 B</td></tr>
+</tbody>
+</table>
+</div>
+<p>The numbered families repeat their representative layout: <code>DEMO2</code>–<code>DEMO4</code>, <code>TITLE2</code>–<code>TITLE4</code>, and <code>MOVIE2</code>–<code>MOVIE4</code>; Europe adds <code>MAIN/FR</code>, <code>DE</code>, <code>IT</code>, and <code>SP</code>. USA <code>MOVIE1</code>–<code>MOVIE4</code> are 163,840-byte (160 KiB) images because they link the 512-line interlaced playback path alongside <code>THQ1.STR</code>.</p>
+<h2 id="disc-media-identities-and-stable-counts">Disc media identities and stable counts</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Disc</th><th>Boot serial</th><th>Regional executable set</th><th>Distinct asset evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>Japan</td><td><code>SCPS-10051</code></td><td>boot, MAIN, DEMO1–4, TITLE1–4, MOVIE1–4</td><td><code>DICE/N1.TIM</code>, <code>DICE/N2.TIM</code>, <code>TIM/SCE.TIM</code>, <code>TIM/SHIFT.TIM</code></td></tr>
+<tr><td>USA</td><td><code>SLUS-00672</code></td><td>boot, MAIN, DEMO1–4, TITLE1–4, MOVIE1–4</td><td><code>STR/THQ1.STR</code>, static save icon type <code>0x11</code></td></tr>
+<tr><td>Europe</td><td><code>SCES-01312</code></td><td>boot, LANGS, five MAIN, DEMO1–4, TITLE1–4, MOVIE1–4</td><td>ten localized <code>CHU</code>/<code>TECK1</code> streams, <code>TIM/WARNING.TIM</code>, flag TIMs, enlarged 32,832 B <code>TIM/FONTS.TIM</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Inventory</th><th class="align-right">Count</th></tr>
+</thead>
+<tbody>
+<tr><td>Game and shared C translation units</td><td class="align-right">175</td></tr>
+<tr><td>Game and shared startup assembly units (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>)</td><td class="align-right">1</td></tr>
+<tr><td>Sony Runtime Library 4.1 / <code>LIBSN</code> C units (<code>src/lib/</code>, including NEWS-OS <code>cc 2.11</code> <code>LIBTAP</code>)</td><td class="align-right">214</td></tr>
+<tr><td>Sony Runtime Library 4.1 / <code>LIBSN</code> assembly units (<code>src/lib/</code>)</td><td class="align-right">123</td></tr>
+<tr><td>Linked PS-X executables verified byte-for-byte</td><td class="align-right">47</td></tr>
+<tr><td>Initialized <code>sound_parameters</code> slots (followed by 10 zero-filled tail slots)</td><td class="align-right">72 of 82</td></tr>
+</tbody>
+</table>
+</div>
+<p>An executable identity is the tuple of program family, region, command file, startup object, fixed load address (<code>0x80090000</code>), data layout, and linked library set. Claims about sizes, timing, or regional behavior are always scoped to the specific executable rows above rather than collapsing JP/US <code>DEMO</code> (<code>src/DEMO/</code> lineage) against <code>MAIN</code> or PAL <code>DEMO</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="building.html">&larr; A. Building</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="names.html">C. Names and data contracts &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

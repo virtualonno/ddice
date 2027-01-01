@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formats | Devil Dice Technical Reference</title>
+<meta name="description" content="Devil Dice stores its disc media in standard uncompressed PlayStation containers (PS-X EXE, TIM, TMD, VDF, STR, and VAB) mapped into a fixed low-RAM arena...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/formats.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/formats.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Formats | Devil Dice Technical Reference">
+<meta property="og:description" content="Devil Dice stores its disc media in standard uncompressed PlayStation containers (PS-X EXE, TIM, TMD, VDF, STR, and VAB) mapped into a fixed low-RAM arena...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Formats | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Devil Dice stores its disc media in standard uncompressed PlayStation containers (PS-X EXE, TIM, TMD, VDF, STR, and VAB) mapped into a fixed low-RAM arena...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Formats","description":"Devil Dice stores its disc media in standard uncompressed PlayStation containers (PS-X EXE, TIM, TMD, VDF, STR, and VAB) mapped into a fixed low-RAM arena...","url":"https://virtualonno.github.io/ddice/book/formats.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Formats","item":"https://virtualonno.github.io/ddice/book/formats.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 2. Formats</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 2</p>
+<h1 id="formats">Formats</h1>
+</header>
+<section class="chapter-lead">
+<p>Devil Dice stores its disc media in standard uncompressed PlayStation containers (<code>PS-X EXE</code>, <code>TIM</code>, <code>TMD</code>, <code>VDF</code>, <code>STR</code>, and VAB) mapped into a fixed low-RAM arena across <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> boundaries. Its custom data formats are the dual-copy 8 KiB Memory Card save block (whose USA/Europe static-icon header leaks 256 bytes of uninitialized stack memory), the attract-mode replay tables, the 1-bit packed bitmap font tables (carrying USA DOS environment residue at byte 18,858), and the European 16-word VRAM language handoff.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#disc-and-executable-containers">Disc and executable containers</a></li>
+<li><a href="#resident-low-ram-asset-map">Resident low-RAM asset map</a></li>
+<li><a href="#memory-card-save-format">Memory Card save format</a></li>
+<li><a href="#attract-mode-replay-records">Attract-mode replay records</a></li>
+<li><a href="#bitmap-font-tables-and-build-residue">Bitmap font tables and build residue</a></li>
+<li><a href="#european-language-handoff">European language handoff</a></li>
+<li><a href="#source-table">Source table</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;2.&quot;;">
+<h2 id="disc-and-executable-containers">Disc and executable containers</h2>
+<p>Track 01 is the Mode 2/2352 ISO9660 data track; Tracks 02–12 are Red Book CD-DA audio tracks. <code>SYSTEM.CNF</code> points the PlayStation BIOS at the regional boot executable (<code>SLUS_006.72</code>, <code>SCPS_100.51</code>, or <code>SCES_013.12</code>). Every executable begins with a <code>0x800</code>-byte <code>PS-X EXE</code> header, loads at <code>0x80090000</code>, sets stack top <code>0x801FFFF0</code>, and aligns <code>t_size</code> to a 2,048-byte sector boundary. Europe&#39;s <code>SCES_013.12</code> retains the North America territory marker string in its <code>PS-X EXE</code> header even though its boot code initializes PAL timing and chains into <code>MAIN/LANGS.EXE</code>.</p>
+<p><code>TIM</code> images are parsed by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_122.c#L10"><code>GsGetTimInfo()</code></a> and uploaded with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L219"><code>LoadImage()</code></a>. <code>TMD/DICE.TMD</code> and <code>TMD/MENU.TMD</code> are mapped in place with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_105.c#L9"><code>GsMapModelingData()</code></a>. <code>CAT0.VDF</code> supplies vertex difference tables for character MIME animation. <code>.STR</code> streams interleave CD-XA audio sectors with MDEC video frames decoded via <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/cd/cdrom.c#L30"><code>StSetRing()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/cd/c_009.c#L12"><code>StGetNext()</code></a>, and <code>DecDCT*()</code>. <code>PSYFORP.VH</code> and <code>PSYFORP.VB</code> form the standard PsyQ VAB header and SPU waveform body pair (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vh.c#L18"><code>SsVabOpenHead()</code></a> / <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vtb.c#L12"><code>SsVabTransBody()</code></a>).</p>
+<h2 id="resident-low-ram-asset-map">Resident low-RAM asset map</h2>
+<p>The boot image loads shared assets into <code>0x80010000..0x8008FFFF</code> before handing off to child executables at <code>0x80090000</code>. Because every child executable links at <code>0x80090000</code>, the lower 512 KiB remains intact across <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> transitions (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a>). Each <code>TIM</code> slot after <code>TIM_FONTS_ADDR</code> reserves the file size plus eight bytes. Europe&#39;s larger multilingual <code>FONTS.TIM</code> (<code>0x8040</code> bytes versus <code>0x6940</code> bytes on NTSC) shifts <code>TIM_HEAL1_ADDR</code> through <code>TIM_STAFF_ADDR</code> upward by <code>0x1700</code> bytes.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a>)</th><th>Contents</th><th>Size / notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x80010000</code></td><td><code>SPU_VAB_HEAD_ADDR</code></td><td><code>PSYFORP.VH</code> VAB header</td><td>Resident SPU program map</td></tr>
+<tr><td><code>0x80012000</code></td><td><code>TIM_PSY_ADDR</code></td><td>Boot logo <code>TIM</code></td><td>Shared boot splash</td></tr>
+<tr><td><code>0x80020000</code></td><td><code>BOOT_WARNING_ADDR</code></td><td>Legal / warning screen <code>TIM</code></td><td>Displayed during cold boot</td></tr>
+<tr><td><code>0x80023000</code></td><td><code>TMD_MENU_ADDR</code></td><td>Menu <code>TMD</code></td><td>Header <code>+0x04</code>, objects <code>+0x0C</code></td></tr>
+<tr><td><code>0x80024000</code></td><td><code>TMD_DICE_ADDR</code></td><td><code>DICE.TMD</code> and character geometry</td><td>Header <code>+0x04</code>, objects <code>+0x0C</code></td></tr>
+<tr><td><code>0x8002D000</code></td><td><code>MIME_VERTEX_SCRATCH_ADDR</code></td><td>MIME interpolated vertex buffer</td><td>36 KiB scratch area</td></tr>
+<tr><td><code>0x80036000</code></td><td><code>VDF_CAT0_ADDR</code></td><td><code>CAT0.VDF</code> MIME vertex deltas</td><td>24 KiB resident delta table</td></tr>
+<tr><td><code>0x8003C000</code></td><td><code>TIM_TITLE_ADDR</code></td><td>Title screen artwork <code>TIM</code></td><td>Loaded for title sequence</td></tr>
+<tr><td><code>0x8004D000</code></td><td><code>TIM_DICE_C1_ADDR</code>–<code>TIM_DICE_T2_ADDR</code></td><td>14 die face / material <code>TIM</code> slots</td><td><code>C1..C6</code>, <code>W1..W2</code>, <code>I1..I2</code>, <code>S1..S2</code>, <code>T1..T2</code></td></tr>
+<tr><td><code>0x80050FF0</code></td><td><code>TIM_GRID0_ADDR</code>–<code>TIM_GRID9_ADDR</code></td><td>10 board tile <code>TIM</code> slots</td><td>Stride <code>0x248</code> per tile</td></tr>
+<tr><td><code>0x80052700</code></td><td><code>TIM_GALLERY_ADDR</code></td><td>Gallery artwork <code>TIM</code></td><td><code>0x10228</code> span</td></tr>
+<tr><td><code>0x80062928</code></td><td><code>TIM_ALL_ADDR</code>–<code>TIM_BACK_ADDR</code></td><td><code>ALL</code>, <code>AQUI</code>, <code>ATTACKB</code>, <code>BACK</code> <code>TIM</code>s</td><td>Shared UI and backdrop textures</td></tr>
+<tr><td><code>0x8006DAC8</code></td><td><code>TIM_FONTS_ADDR</code></td><td><code>FONTS.TIM</code> glyph atlas</td><td><code>0x6940 + 8</code> (NTSC) / <code>0x8040 + 8</code> (Europe)</td></tr>
+<tr><td><code>0x80074410</code> / <code>0x80075B10</code></td><td><code>TIM_HEAL1_ADDR</code>–<code>TIM_STAFF_ADDR</code></td><td><code>HEAL1</code>, <code>HEAL2</code>, <code>LOGO</code>, <code>MENU</code>, <code>SPARK</code>, <code>STAFF</code></td><td>Shifted <code>+0x1700</code> under <code>DD_HAS_MULTI_LANGUAGE</code></td></tr>
+<tr><td><code>0x80175000</code></td><td><code>SPU_VAB_BODY_STAGE_ADDR</code></td><td>Transient <code>PSYFORP.VB</code> staging buffer</td><td>Overwritten after <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a></td></tr>
+<tr><td><code>0x801E0000</code></td><td><code>HEAP3_BASE_ADDR</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/i_heap3.c#L12"><code>InitHeap3</code></a> dynamic heap base</td><td>Above main image, below stack</td></tr>
+<tr><td><code>0x801F0000</code></td><td><code>BOOT_SPLASH_STAGE_ADDR</code></td><td>Transient boot splash buffer</td><td>Overwritten after <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="memory-card-save-format">Memory Card save format</h2>
+<p>The save file occupies one 8,192-byte PlayStation Memory Card block (<code>card_save_buffer</code> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c"><code>src/MAIN/card/card_load_menu.c</code></a>). It stores one 512-byte PlayStation <code>SC</code> header followed by two complete, independently checksummed copies of <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a> (1,024 bytes) and <code>mode_configs[4]</code> (<code>4 * 100 = 400</code> bytes).</p>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 210" width="710" height="210" role="img" aria-label="Memory Card save block">
+<defs>
+<pattern id="byf-hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Memory Card save block (8192 B, little-endian)</text>
+<rect x="18" y="54" width="143.1" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="89.6" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">SC header</text>
+<text x="89.6" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">CARD_HEADER (512 B)</text>
+<rect x="161.1" y="54" width="184.3" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="163.1" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x200</text>
+<text x="253.3" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy 1 display state</text>
+<text x="253.3" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">DISPLAY_STATE (1024 B)</text>
+<rect x="345.4" y="54" width="163.8" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="347.4" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x600</text>
+<text x="427.3" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy 1 mode configs</text>
+<text x="427.3" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PLAYER_CONFIG[4] (400 B)</text>
+<rect x="509.2" y="54" width="101.7" height="54" fill="url(#byf-hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="511.2" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x790</text>
+<rect x="516.8" y="65.3" width="86.6" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="560.1" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy 1 zero pad</text>
+<text x="560.1" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">padding (64 B)</text>
+<rect x="611" y="54" width="81" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="613" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x7D0</text>
+<text x="651.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">checksum 1</text>
+<text x="651.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u_char (1 B)</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x7D1</text>
+<rect x="18" y="138" width="152.1" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x7D1</text>
+<text x="94.1" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy 2 display state</text>
+<text x="94.1" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">DISPLAY_STATE (1024 B)</text>
+<rect x="170.1" y="138" width="151.2" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="172.1" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xBD1</text>
+<text x="245.8" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy 2 mode configs</text>
+<text x="245.8" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PLAYER_CONFIG[4] (400 B)</text>
+<rect x="321.4" y="138" width="101.9" height="54" fill="url(#byf-hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="323.4" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xD61</text>
+<rect x="328.1" y="149.3" width="88.6" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="372.3" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">copy 2 zero pad</text>
+<text x="372.3" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">padding (75 B)</text>
+<rect x="423.3" y="138" width="81.2" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="425.3" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xDAC</text>
+<text x="463.9" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">checksum 2</text>
+<text x="463.9" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u_char (1 B)</text>
+<rect x="504.5" y="138" width="187.5" height="54" fill="url(#byf-hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="506.5" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xDAD</text>
+<rect x="553.3" y="149.3" width="90" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="598.2" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">zero tail</text>
+<text x="598.2" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">padding (4691 B)</text>
+<text x="692" y="134" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x2000</text>
+</svg>
+</div>
+<figcaption><strong>Figure 2.1:</strong> Two independent payload copies share one SC header; USA and EU leak the uninitialized upper header half.</figcaption>
+</figure>
+<h3 id="header-layout-struct-card_header-512-bytes">Header layout (<code>struct CARD_HEADER</code>, 512 bytes)</h3>
+<p>Japan sets <code>icon_type = 0x13</code> (three animated icon frames); USA and Europe set <code>icon_type = 0x11</code> (one static icon frame). <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L688"><code>build_card_save_header()</code></a> copies frame 2 only when <code>icon_type &gt;= 0x12</code> and frame 3 only when <code>icon_type &gt;= 0x13</code>, then copies all 512 bytes of the stack-allocated <code>struct CARD_HEADER</code> into <code>card_save_buffer</code>. On USA and Europe saves, bytes <code>0x100..0x1FF</code> therefore serialize 256 bytes of uninitialized stack memory directly to the Memory Card.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th>Size</th><th>Field</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x000</code></td><td>2</td><td><code>id[2]</code></td><td><code>u_char[2]</code></td><td>ASCII <code>&quot;SC&quot;</code> PlayStation save magic</td></tr>
+<tr><td><code>0x002</code></td><td>1</td><td><code>icon_type</code></td><td><code>u_char</code></td><td><code>0x13</code> (Japan, 3 frames) or <code>0x11</code> (USA/EU, 1 frame)</td></tr>
+<tr><td><code>0x003</code></td><td>1</td><td><code>blocks</code></td><td><code>u_char</code></td><td><code>1</code> (single 8 KiB slot)</td></tr>
+<tr><td><code>0x004</code></td><td>64</td><td><code>title[64]</code></td><td><code>char[64]</code></td><td>Zero-filled then built in Shift-JIS (32 full-width chars max)</td></tr>
+<tr><td><code>0x044</code></td><td>28</td><td><code>zero_fill[28]</code></td><td><code>u_char[28]</code></td><td>Explicitly zeroed before serialization</td></tr>
+<tr><td><code>0x060</code></td><td>32</td><td><code>palette[8]</code></td><td><code>u_long[8]</code></td><td>16-entry 15-bit RGB555 icon CLUT (<code>card_icon_palette</code>)</td></tr>
+<tr><td><code>0x080</code></td><td>128</td><td><code>icons[0]</code></td><td><code>u_long[32]</code></td><td>Frame 1 (16×16 4bpp icon bitmap, always written)</td></tr>
+<tr><td><code>0x100</code></td><td>128</td><td><code>icons[1]</code></td><td><code>u_long[32]</code></td><td>Frame 2 (written only if <code>icon_type &gt;= 0x12</code>; stack leak on USA/EU)</td></tr>
+<tr><td><code>0x180</code></td><td>128</td><td><code>icons[2]</code></td><td><code>u_long[32]</code></td><td>Frame 3 (written only if <code>icon_type &gt;= 0x13</code>; stack leak on USA/EU)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The Shift-JIS save title never writes a completion percentage. When zero puzzles are cleared, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L688"><code>build_card_save_header()</code></a> appends full-width <code> Alea jacta est!</code> after <code>card_title_prefix</code>. Otherwise it appends the three-digit Trial rank (<code>X</code>, <code>A</code>, <code>B</code>, <code>C</code>, or <code>D</code> per digit of <code>display_state.times[0]</code>), regional puzzle or <code>star</code> count wording, and one mastery suffix: <code> No Dice!</code> when <code>times[0] == 0 &amp;&amp; perfect &gt;= 1000</code>, <code> WH Master!</code> when either condition holds alone, or <code> Superior!</code> when <code>times[0] &lt; 100 || all == 1000</code>.</p>
+<h3 id="payload-record-1-struct-display_state-1024-bytes">Payload record 1: <code>struct DISPLAY_STATE</code> (1,024 bytes)</h3>
+<p>Stored verbatim at save offsets <code>512</code> (<code>0x200</code>, copy 1) and <code>2,001</code> (<code>0x7D1</code>, copy 2). All integers are little-endian 32-bit signed words (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th>Size</th><th>Field</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x000</code></td><td>16</td><td><code>speed</code>, <code>bgm_volume</code>, <code>se_volume</code>, <code>sound_mode</code></td><td><code>int[4]</code></td><td>Core user preferences</td></tr>
+<tr><td><code>0x010</code></td><td>400</td><td><code>enabled[100]</code></td><td><code>int[100]</code></td><td>Base 100 puzzle states (<code>2</code> = cleared, <code>&lt; 0</code> = cleared + perfect)</td></tr>
+<tr><td><code>0x1A0</code></td><td>256</td><td><code>packed[256]</code></td><td><code>u_char[256]</code></td><td>1,000 two-bit Puzzle R states in bytes <code>0..249</code>, plus 6 trailing saved bytes</td></tr>
+<tr><td><code>0x2A0</code></td><td>288</td><td><code>records[3][8]</code></td><td><code>SCORE_RECORD[3][8]</code></td><td>24 entries × 12 B (<code>int score; char name[8];</code>): 2 score pages + 3 chain / 3 MCS / level</td></tr>
+<tr><td><code>0x3C0</code></td><td>40</td><td><code>times[10]</code></td><td><code>int[10]</code></td><td>Trial rank in <code>times[0]</code>; first 8 slots hold ranking time entries</td></tr>
+<tr><td><code>0x3E8</code></td><td>16</td><td><code>width</code>, <code>height</code>, <code>screen_y</code>, <code>ready</code></td><td><code>int[4]</code></td><td>Saved display geometry and initialization marker</td></tr>
+<tr><td><code>0x3F8</code></td><td>8</td><td><code>screen_option_a</code>, <code>screen_option_b</code></td><td><code>int[2]</code></td><td>Zeroed by <code>init_display_state()</code>, preserved verbatim across saves</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="payload-record-2-struct-player_config4-400-bytes">Payload record 2: <code>struct PLAYER_CONFIG[4]</code> (400 bytes)</h3>
+<p>Four 100-byte (<code>0x64</code>) preset records stored at offsets <code>1,536</code> (<code>0x600</code>, copy 1) and <code>3,025</code> (<code>0xBD1</code>, copy 2). Because the raw structs contain four runtime function pointers, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L840"><code>restore_mode_config_callbacks()</code></a> rebinds all sixteen pointers to the active executable&#39;s handlers immediately after loading.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th>Size</th><th>Field</th><th>Type</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x00</code></td><td>16</td><td><code>mode</code>, <code>width</code>, <code>depth</code>, <code>player_count</code></td><td><code>int[4]</code></td><td>Mode selector, board columns/rows, active players</td></tr>
+<tr><td><code>0x10</code></td><td>24</td><td><code>object_count</code>, <code>initial_dice</code>, <code>model</code>, <code>mode_param</code>, <code>offset</code>, <code>extra_flag</code></td><td><code>int[6]</code></td><td>Pool caps, spawn count, model index, mode tuning</td></tr>
+<tr><td><code>0x28</code></td><td>16</td><td><code>theme</code>, <code>bgm_track</code>, <code>alt_bgm_track</code>, <code>kind</code></td><td><code>int[4]</code></td><td>Visual theme, CD-DA tracks, rule kind</td></tr>
+<tr><td><code>0x38</code></td><td>24</td><td><code>camera</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L33"><code>RESOURCE_CAMERA</code></a></td><td>Six ints: <code>pitch</code>, <code>yaw</code>, <code>x</code>, <code>y</code>, <code>z</code>, <code>distance</code></td></tr>
+<tr><td><code>0x50</code></td><td>16</td><td><code>update_die</code>, <code>update</code>, <code>draw</code>, <code>draw_overlay</code></td><td>4 fn ptrs</td><td>Serialized verbatim; rebound on load by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L840"><code>restore_mode_config_callbacks()</code></a></td></tr>
+<tr><td><code>0x60</code></td><td>4</td><td><code>camera_aux</code></td><td><code>int</code></td><td>Auxiliary camera preset parameter</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="dual-copy-checksum-and-fallback">Dual-copy checksum and fallback</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L616"><code>poll_card_menu_io_completion()</code></a> validates copy 1 (<code>512..1999</code>, 1,488 bytes) against byte <code>2000</code> and copy 2 (<code>2001..3499</code>, 1,499 bytes) against byte <code>3500</code>. Adding <code>1</code> before taking modulo <code>256</code> guarantees that an all-zero erased block never validates as a legal save. If copy 1 passes, the loader copies from <code>512</code> and <code>1,536</code>; if copy 1 fails and copy 2 passes, it recovers from <code>2,001</code> and <code>3,025</code>.</p>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">checksum:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="(sum(payload) + 1) % 256"><mrow><mrow><mo>(</mo><mrow><mrow><mi>sum</mi><mo>(</mo><mi>payload</mi><mo>)</mo></mrow><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>mod</mo><mn>256</mn></mrow></math></div>
+<div class="math-row"><span class="math-label">copy_1_span:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="1999 - 512 + 1"><mrow><mrow><mn>1999</mn><mo>−</mo><mn>512</mn></mrow><mo>+</mo><mn>1</mn></mrow></math></div>
+<div class="math-row"><span class="math-label">copy_2_span:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="3499 - 2001 + 1"><mrow><mrow><mn>3499</mn><mo>−</mo><mn>2001</mn></mrow><mo>+</mo><mn>1</mn></mrow></math></div>
+</div>
+<h2 id="attract-mode-replay-records">Attract-mode replay records</h2>
+<p>Each attract executable (<code>DEMO1</code>–<code>DEMO4</code> on NTSC; <code>DEMO1</code>–<code>DEMO4</code> on Europe PAL) compiles static replay tables (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/recording.c"><code>src/DEMO/attract/recording.c</code></a> for 60 Hz NTSC, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/recording_pal.c"><code>src/DEMO/attract/recording_pal.c</code></a> for 50 Hz PAL) configured per slot by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/demo_config.h"><code>include/dd/demo_config.h</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Record</th><th>Layout</th><th>Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>Initial dice tables (<code>demo_five_player_dice</code>, <code>demo_two_player_dice</code>, solo tables)</td><td><code>short [N][3]</code> (<code>{ column, row, orientation_code }</code>)</td><td>Initial board placement; orientation encodes <code>face*1000 + side_y*100 + side_x*10 + turn</code></td></tr>
+<tr><td>Timed spawn scripts (<code>struct DEMO_RECORDED_SPAWN</code>)</td><td>16 bytes: <code>int frame, x, y, value</code></td><td>Deterministic mid-match die spawns keyed by countdown frame</td></tr>
+<tr><td>Sampled pad histories</td><td><code>unsigned short []</code></td><td>Per-frame internal pad words (up to <code>3 * 60 * 60 = 10,800</code> frames NTSC); post-sentinel frames are preserved verbatim for byte-exact linkage</td></tr>
+<tr><td>Capture metadata (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/demo_config.h"><code>include/dd/demo_config.h</code></a>)</td><td>Compile-time <code>enum</code> constants</td><td><code>DEMO_PAD_START</code>, <code>DEMO_START_FRAME</code>, <code>DEMO_WORLD_X/Z</code>, <code>DEMO_COLUMN/ROW</code>, <code>DEMO_SCORE</code>, <code>DEMO_DIE</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="bitmap-font-tables-and-build-residue">Bitmap font tables and build residue</h2>
+<p>Japan (<code>DD_HAS_KANJI_KROM</code>) renders text from the PlayStation BIOS Kanji ROM via <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/a81.s#L9"><code>Krom2RawAdd()</code></a>. USA and Europe instead link static 1-bit-per-pixel bitmap tables defined in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data.c"><code>src/MAIN/font/font_data.c</code></a> (NTSC) and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data_eu.c"><code>src/MAIN/font/font_data_eu.c</code></a> (PAL) and declared in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/font.h"><code>include/dd/font.h</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Table</th><th>Dimensions</th><th>Byte size</th><th>Region &amp; notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bitmap_font_tall</code> (NTSC)</td><td><code>unsigned short [1031][14]</code></td><td>28,868 B</td><td>14 scanlines × 16 bits/glyph. Contains original DOS generator residue beginning with <code>PSYQ=</code> at byte offset 18,858 (<code>DD_QUIRK_USA_DOS_ENV_BLOCK</code>).</td></tr>
+<tr><td><code>bitmap_font_tall</code> (Europe PAL)</td><td><code>unsigned short [261][14]</code></td><td>7,308 B</td><td>14 scanlines × 16 bits/glyph covering accented Latin characters; upload loops consume the first 224 glyphs.</td></tr>
+<tr><td><code>bitmap_font_small</code></td><td><code>unsigned short [192][12]</code></td><td>4,608 B</td><td>12 scanlines × 16 bits/glyph used for compact menus and HUD labels.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="european-language-handoff">European language handoff</h2>
+<p><code>MAIN/LANGS.EXE</code> stores the selected 1-based language ID (<code>1 = UK</code>, <code>2 = FR</code>, <code>3 = DE</code>, <code>4 = IT</code>, <code>5 = SP</code>) in word zero of a 16-word buffer and uploads it to offscreen VRAM rectangle <code>DD_LANGUAGE_RECT = {960, 256, 16, 1}</code> via <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L219"><code>LoadImage()</code></a>. Downstream <code>MOVIE*</code> and <code>TITLE*</code> executables recover that word across <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> via <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L225"><code>StoreImage()</code></a>. This 1-based runtime ID is distinct from the 0-based <code>DD_LANG</code> compile-time selector used to build <code>MAIN/{UK,FR,DE,IT,SP}.EXE</code>.</p>
+<h2 id="source-table">Source table</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Format or record</th><th>Source</th><th>Mechanism</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PS-X EXE</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/main.c"><code>src/MAIN/main.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a>, startup handoff</td></tr>
+<tr><td>Low-RAM <code>TIM</code> / <code>TMD</code> / <code>VDF</code> slots</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/tim.c"><code>src/shared/tim.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_122.c#L10"><code>GsGetTimInfo()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L219"><code>LoadImage()</code></a>, fixed low-RAM addresses</td></tr>
+<tr><td><code>TMD</code> and <code>VDF</code></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/model_parse.c"><code>src/MAIN/dice/model_parse.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/model_mime.c"><code>src/MAIN/dice/model_mime.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libgs/gs_105.c#L9"><code>GsMapModelingData()</code></a>, vertex differences</td></tr>
+<tr><td><code>.STR</code> streams</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc"><code>src/shared/str_player.inc</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/cd/cdrom.c#L30"><code>StSetRing()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/cd/c_009.c#L12"><code>StGetNext()</code></a>, <code>DecDCT*()</code></td></tr>
+<tr><td>VAB</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vh.c#L18"><code>SsVabOpenHead()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vtb.c#L12"><code>SsVabTransBody()</code></a></td></tr>
+<tr><td>Memory Card block</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c"><code>src/MAIN/card/card_load_menu.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L688"><code>build_card_save_header()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L616"><code>poll_card_menu_io_completion()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L840"><code>restore_mode_config_callbacks()</code></a></td></tr>
+<tr><td>Attract replay captures</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/recording.c"><code>src/DEMO/attract/recording.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/attract/recording_pal.c"><code>src/DEMO/attract/recording_pal.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/demo_config.h"><code>include/dd/demo_config.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/demo.h#L18"><code>DEMO_RECORDED_SPAWN</code></a>, sampled pad histories</td></tr>
+<tr><td>Bitmap font tables</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data.c"><code>src/MAIN/font/font_data.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data_eu.c"><code>src/MAIN/font/font_data_eu.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/font.h"><code>include/dd/font.h</code></a></td><td>14-row and 12-row 1bpp glyph rows (<code>PSYQ=</code> residue at byte 18,858)</td></tr>
+<tr><td>Language word</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/lang/language_select.c"><code>src/MAIN/lang/language_select.c</code></a></td><td><code>DD_LANGUAGE_RECT</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L219"><code>LoadImage()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L225"><code>StoreImage()</code></a></td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="program-map.html">&larr; 1. Program map</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="history.html">3. Release history &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

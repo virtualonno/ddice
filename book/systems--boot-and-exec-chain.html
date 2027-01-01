@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boot sequence, resident arena, and exec chain | Devil Dice Technical Reference</title>
+<meta name="description" content="The boot executable owns the one-time CD, SPU, display, and BIOS-patch setup.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--boot-and-exec-chain.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--boot-and-exec-chain.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Boot sequence, resident arena, and exec chain | Devil Dice Technical Reference">
+<meta property="og:description" content="The boot executable owns the one-time CD, SPU, display, and BIOS-patch setup.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Boot sequence, resident arena, and exec chain | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The boot executable owns the one-time CD, SPU, display, and BIOS-patch setup.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Boot sequence, resident arena, and exec chain","description":"The boot executable owns the one-time CD, SPU, display, and BIOS-patch setup.","url":"https://virtualonno.github.io/ddice/book/systems--boot-and-exec-chain.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Boot sequence, resident arena, and exec chain","item":"https://virtualonno.github.io/ddice/book/systems--boot-and-exec-chain.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 4. Boot sequence, resident arena, and exec chain</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 4</p>
+<h1 id="boot-sequence-resident-arena-and-exec-chain">Boot sequence, resident arena, and exec chain</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;4.&quot;;">
+<p>The boot executable owns the one-time CD, SPU, display, and BIOS-patch setup. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a> replaces the active executable above the resident low-RAM arena while the next image reuses TIM, TMD, VDF, VAB, packet, and language state left below it. Region defines change the graph, not the resident contract.</p>
+<h2 id="resident-low-ram">Resident low RAM</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a> places the resident arena from <code>0x80010000</code> through <code>0x8008ffff</code>. <code>SPU_VAB_HEAD_ADDR</code> is <code>0x80010000</code>; <code>TIM_PSY_ADDR</code> is <code>0x80012000</code>; <code>TMD_MENU_ADDR</code> is <code>0x80023000</code>; <code>TMD_DICE_ADDR</code> is <code>0x80024000</code>; <code>MIME_VERTEX_SCRATCH_ADDR</code> is <code>0x8002d000</code>; <code>VDF_CAT0_ADDR</code> is <code>0x80036000</code>; and <code>TIM_TITLE_ADDR</code> is <code>0x8003c000</code>. Dice and grid TIM slots follow, then <code>TIM_ALL_ADDR</code>, <code>TIM_AQUI_ADDR</code>, <code>TIM_ATTACKB_ADDR</code>, <code>TIM_BACK_ADDR</code>, and <code>TIM_FONTS_ADDR</code> at <code>0x8006dac8</code>. <code>SPU_VAB_BODY_STAGE_ADDR</code> is <code>0x80175000</code>, <code>HEAP3_BASE_ADDR</code> is <code>0x801e0000</code>, and boot splash staging is <code>0x801f0000</code>.</p>
+<p>The Europe multilingual <code>FONTS.TIM</code> is larger. <code>TIM_HEAL1_ADDR</code> is therefore <code>TIM_FONTS_ADDR + 0x8040 + 8</code> when <code>DD_HAS_MULTI_LANGUAGE</code>, versus <code>+ 0x6940 + 8</code> in the smaller builds; every later derived slot is shifted by the difference, <code>0x1700</code>. The game does not relocate the old addresses at runtime; the regional header arithmetic selects the correct constants at compile time.</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 669.6 202" width="669.6" height="202" role="img" aria-label="Boot transfer and resident memory">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="334.8" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Boot transfer and resident memory</text>
+<rect x="88.8" y="42" width="340" height="52" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80010000</text>
+<text x="258.8" y="65" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Resident low-RAM assets</text>
+<text x="258.8" y="78.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">512 KiB</text>
+<rect x="88.8" y="94" width="340" height="76" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="105" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80090000</text>
+<text x="80.8" y="167" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80200000</text>
+<text x="258.8" y="129" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Current executable</text>
+<text x="258.8" y="142.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">LoadExec target</text>
+<path d="M 436.8 141.3 L 442.8 141.3 L 442.8 165.9 L 436.8 165.9" fill="none" stroke="#000000" stroke-width="1.0"/>
+<line x1="442.8" y1="153.6" x2="472.8" y2="153.6" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="156.8" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#000000">PSYFORP.VB staging (477.5 KiB)</text>
+<line x1="428.8" y1="170" x2="472.8" y2="170" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="173.2" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">Stack top</text>
+</svg>
+</div>
+<figcaption><strong>Figure 4.1:</strong> Only the active executable and boot staging overlay are replaced.</figcaption>
+</figure>
+<h2 id="boot-image">Boot image</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a> selects PAL where required, resets callbacks, initializes CD, silences and then initializes SPU, loads boot graphics and the <code>PSYFORP</code> VAB, and calls <code>snd_init()</code>. <code>snd_init()</code> opens the VAB header at <code>SPU_VAB_HEAD_ADDR</code>, transfers the body from <code>SPU_VAB_BODY_STAGE_ADDR</code>, waits for completion, starts the sound system, and sets CD-DA volume. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c#L113"><code>exit_boot()</code></a> stops sound and pads, resets graphics, stops callbacks, calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c#L11"><code>patch()</code></a>, and executes <code>DD_BOOT_NEXT</code> at <code>0x801ffff8</code> with stack argument <code>0x8000</code>.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c#L11"><code>patch()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c"><code>src/shared/patch.c</code></a> scans the BIOS ROM for the two-word MIPS stub <code>jr $ra; nop</code>, writes its address through <code>PSX_CD_PATCH_HOOK_ADDR</code> (<code>0x484</code>), and calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c113.s#L9"><code>_96_init()</code></a>. It saves the previous hook only once. This is the CD/LoadExec repair that every executable in the graph repeats before replacing itself.</p>
+<h2 id="regional-graph">Regional graph</h2>
+<p>Japan begins at <code>SCPS_100.51</code>, reaches the movie/title path, and then loads the Japanese MAIN image. USA begins at <code>SLUS_006.72</code>, uses the THQ intro when <code>DD_HAS_THQ_512_INTRO</code>, and loads <code>MAIN.EXE</code> after the title/attract loop. Europe begins at <code>SCES_013.12</code>, runs the PAL language selector <code>MAIN/LANGS.EXE</code>, then <code>MOVIE1.EXE</code>, then <code>TITLE1.EXE</code>; the title writes one of UK, FR, DE, IT, or SP to the language handoff and the movie loads <code>MAIN/UK.EXE</code>, <code>MAIN/FR.EXE</code>, <code>MAIN/DE.EXE</code>, <code>MAIN/IT.EXE</code>, or <code>MAIN/SP.EXE</code>. Attract selection loads <code>DEMO1.EXE</code> through <code>DEMO4.EXE</code>; the PAL attract variants are <code>DEMO1_EU</code> through <code>DEMO4_EU</code>, built from the MAIN tree with <code>DD_PAL_ATTRACT</code>.</p>
+<p>The complete retail disc contains 47 PS-X executables across the three regional graphs. The important invariant is not the count but the handoff: each transition uses the same load address and keeps the resident arena. <code>LANGS.EXE</code> stores a 16-word buffer with the language ID in word zero to VRAM rectangle <code>{960, 256, 16, 1}</code>; movie/title retrieve it with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L225"><code>StoreImage()</code></a> after <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a>.</p>
+<p><code>cd_disk_check()</code> has regional serial behavior: it first searches <code>DD_DISC_BOOT_FIRST</code>, then repeatedly searches <code>DD_DISC_BOOT</code> while the result is <code>-1</code>, and sets <code>disk_type</code> based on whether a boot file is found. The Europe boot retains the North American territory marker in its PS-X header while selecting PAL and the language graph in source.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> replaces code, not the low-RAM asset service. The BIOS hook, 0x80010000–0x8008ffff resident layout, and VRAM language rectangle are the real ABI between the 47 images.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a></td><td>boot <code>main()</code>, <code>snd_init()</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c#L113"><code>exit_boot()</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a></td><td>resident addresses</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c"><code>src/shared/patch.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c#L11"><code>patch()</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a></td><td>CD check, asset preload, <code>cd_play()</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/lang/language_select.c"><code>src/MAIN/lang/language_select.c</code></a></td><td>language handoff</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a></td><td>downstream <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> graph</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="history.html">&larr; 3. Release history</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--frame-loop-and-timing.html">5. Frame loop, pacing accumulator, and ordering tables &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

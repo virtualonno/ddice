@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map | Devil Dice Technical Reference</title>
+<meta name="description" content="Devil Dice is structured as a 47-executable PlayStation LoadExec chain.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/program-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/program-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map | Devil Dice Technical Reference">
+<meta property="og:description" content="Devil Dice is structured as a 47-executable PlayStation LoadExec chain.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Devil Dice is structured as a 47-executable PlayStation LoadExec chain.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Program map","description":"Devil Dice is structured as a 47-executable PlayStation LoadExec chain.","url":"https://virtualonno.github.io/ddice/book/program-map.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Program map","item":"https://virtualonno.github.io/ddice/book/program-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 1. Program map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 1</p>
+<h1 id="program-map">Program map</h1>
+</header>
+<section class="chapter-lead">
+<p>Devil Dice is structured as a 47-executable PlayStation <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> chain. Each <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> replaces the active <code>PS-X EXE</code> at <code>0x80090000</code>, while the boot-loaded resident asset arena at <code>0x80010000</code>–<code>0x8008FFFF</code> and the uploaded SPU waveform bank (<code>PSYFORP.VB</code>) remain resident across executable boundaries. The source tree reconstructs 175 game and shared C units organized into subsystem directories under <code>src/MAIN/</code> and <code>src/DEMO/</code>, one shared SN Systems CRT startup assembly unit (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>), and all 14 Sony PlayStation Programmer Tool Runtime Library 4.1 / <code>LIBSN</code> families under <code>src/lib/</code>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#hardware-envelope-and-ownership">Hardware envelope and ownership</a></li>
+<li><a href="#executable-chain">Executable chain</a></li>
+<li><a href="#source-tree-and-chapter-map">Source tree and chapter map</a></li>
+<li><a href="#ownership-ledger">Ownership ledger</a></li>
+<li><a href="#sony-runtime-library-41-and-libsn-families">Sony Runtime Library 4.1 and LIBSN families</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;1.&quot;;">
+<h2 id="hardware-envelope-and-ownership">Hardware envelope and ownership</h2>
+<p>The game targets the 33.8688 MHz MIPS R3000A with 2 MiB of main RAM, 1 MiB of 1024×512 16-bit VRAM, 512 KiB of SPU RAM, a 1 KiB scratchpad at <code>0x1F800000</code>, the GTE coprocessor, MDEC, DMA channels, and a 2× CD-ROM drive. NTSC executes at 60 Hz and PAL executes at 50 Hz; the engine separates fixed resident assets, replaceable executables, double-buffered GPU packet arenas, and refresh-dependent simulation counters across regional builds.</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 669.6 298.5" width="669.6" height="298.5" role="img" aria-label="PlayStation main RAM and LoadExec arena">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="334.8" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">PlayStation main RAM and LoadExec arena</text>
+<rect x="88.8" y="42" width="340" height="52" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80000000</text>
+<rect x="204.9" y="51" width="107.7" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="258.8" y="65" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">BIOS and kernel</text>
+<text x="258.8" y="78.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">64 KiB</text>
+<rect x="88.8" y="94" width="340" height="67.9" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="105" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80010000</text>
+<text x="258.8" y="125" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Resident asset arena</text>
+<text x="258.8" y="138.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">512 KiB</text>
+<rect x="88.8" y="161.9" width="340" height="76" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="172.9" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80090000</text>
+<text x="80.8" y="234.9" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80200000</text>
+<text x="258.8" y="196.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Active PS-X EXE and stack</text>
+<text x="258.8" y="210.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">1.4375 MiB</text>
+<path d="M 436.8 209.2 L 442.8 209.2 L 442.8 233.9 L 436.8 233.9" fill="none" stroke="#000000" stroke-width="1.0"/>
+<line x1="442.8" y1="221.5" x2="472.8" y2="221.5" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="224.7" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#000000">PSYFORP.VB staging (477.5 KiB)</text>
+<path d="M 428.8 231.3 L 468.8 236.5 L 472.8 236.5" fill="none" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="239.7" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">HEAP3_BASE_ADDR</text>
+<path d="M 428.8 234.6 L 468.8 251.5 L 472.8 251.5" fill="none" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="254.7" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">BOOT_SPLASH_STAGE_ADDR</text>
+<path d="M 428.8 237.9 L 468.8 266.5 L 472.8 266.5" fill="none" stroke="#666666" stroke-width="0.75"/>
+<text x="476.8" y="269.7" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">Stack top</text>
+</svg>
+</div>
+<figcaption><strong>Figure 1.1:</strong> The boot preload survives executable replacement; the active PS-X EXE does not.</figcaption>
+</figure>
+<p>The resident arena is partitioned by fixed address macros in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/tim_slots.h"><code>include/dd/tim_slots.h</code></a>, not by a dynamic allocator. <code>PSYFORP.VH</code> occupies <code>0x80010000</code>; <code>GRID/PSY.TIM</code> begins at <code>0x80012000</code>; <code>MENU.TMD</code>, <code>DICE.TMD</code>, MIME vertex scratch (<code>0x8002D000</code>–<code>0x80036000</code>), <code>CAT0.VDF</code>, localized title/selector textures, die face <code>TIM</code>s, grid tile <code>TIM</code>s, and HUD/font <code>TIM</code>s follow.</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 565.9 711.6" width="565.9" height="711.6" role="img" aria-label="Resident asset slots">
+<defs>
+<pattern id="hatch-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-1" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="283" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Resident asset slots</text>
+<rect x="88.8" y="42" width="340" height="56.4" fill="#e6e6e6" stroke="#000000" stroke-width="1.5"/>
+<text x="80.8" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80010000</text>
+<text x="258.8" y="67.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">PSYFORP.VH</text>
+<text x="258.8" y="80.7" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">6,176 B</text>
+<rect x="88.8" y="98.4" width="340" height="69.8" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="109.4" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80012000</text>
+<text x="258.8" y="130.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">GRID/PSY.TIM</text>
+<text x="258.8" y="143.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">66,080 B</text>
+<rect x="88.8" y="168.2" width="340" height="52" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="179.2" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80023000</text>
+<text x="258.8" y="191.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">MENU.TMD</text>
+<text x="258.8" y="204.7" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">menu mesh</text>
+<rect x="88.8" y="220.2" width="340" height="65.8" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="231.2" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80024000</text>
+<text x="258.8" y="250.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">DICE.TMD</text>
+<text x="258.8" y="263.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">36 KiB</text>
+<rect x="88.8" y="286" width="340" height="65.8" fill="url(#hatch-1)" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="297" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x8002D000</text>
+<rect x="191.1" y="301.9" width="135.4" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="258.8" y="315.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">MIME vertex scratch</text>
+<text x="258.8" y="329.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">36 KiB</text>
+<rect x="88.8" y="351.8" width="340" height="63.3" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="362.8" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80036000</text>
+<text x="258.8" y="380.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">CAT0.VDF</text>
+<text x="258.8" y="393.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">23,852 B</text>
+<rect x="88.8" y="415.1" width="340" height="69.8" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="426.1" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x8003C000</text>
+<text x="258.8" y="447" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">TITLE or LANGS TIM</text>
+<text x="258.8" y="460.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">language handoff</text>
+<rect x="88.8" y="484.9" width="340" height="60.7" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="495.9" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x8004D000</text>
+<text x="258.8" y="512.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">DICE TIM slots</text>
+<text x="258.8" y="525.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">faces and symbols</text>
+<rect x="88.8" y="545.6" width="340" height="70" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="556.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80050FF0</text>
+<text x="258.8" y="577.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">GRID TIM slots</text>
+<text x="258.8" y="591.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">tiles and gallery</text>
+<rect x="88.8" y="615.6" width="340" height="76" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="80.8" y="626.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80062928</text>
+<text x="80.8" y="688.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x80090000</text>
+<text x="258.8" y="650.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">UI TIM slots</text>
+<text x="258.8" y="664.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">font, HUD, results</text>
+<line x1="428.8" y1="634.2" x2="456.8" y2="634.2" stroke="#666666" stroke-width="0.75"/>
+<text x="460.8" y="637.4" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">TIM_FONTS_ADDR</text>
+</svg>
+</div>
+<figcaption><strong>Figure 1.2:</strong> Fixed low-RAM slots are addressed by shared macros in include/dd/tim_slots.h.</figcaption>
+</figure>
+<h2 id="executable-chain">Executable chain</h2>
+<p>The boot family (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a>, linked with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c"><code>src/shared/patch.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/tim.c"><code>src/shared/tim.c</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>) preloads the resident arena and hands off control. Japan and North America chain directly to <code>MOVIE1.EXE</code>; Europe first launches <code>MAIN/LANGS.EXE</code>, writes the chosen 1-based language ID into offscreen VRAM rectangle <code>DD_LANGUAGE_RECT = {960, 256, 16, 1}</code>, and then chains to the movie family. <code>TITLE1</code>–<code>TITLE4</code> launch <code>MAIN</code> on Start and <code>DEMO1</code>–<code>DEMO4</code> on timeout or attract input; demos return to the title family while <code>MAIN</code> returns to the movie family on exit or attract timeout.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692.3 183" width="692.3" height="183" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-2" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-2" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 115.9 87.4 C 131.9 87.4 131.9 100.5 147.9 100.5 L 280 100.5 C 306 100.5 306 78.1 332 78.1" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 115.9 49.6 L 147.9 49.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 280 49.5 C 306 49.5 306 58.9 332 58.9" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 411.3 68.5 L 443.3 68.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 520.6 58.9 C 546.6 58.9 546.6 43.5 572.6 43.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 520.6 78.1 C 546.6 78.1 546.6 108 572.6 108 L 588 108" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 625.4 123 C 625.4 147 482 147 482 83.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 625.4 73 C 625.4 169 371.7 169 371.7 83.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<rect x="14" y="39" width="101.9" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="64.9" y="57.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="64.9">SCPS_100.51 /</tspan><tspan x="64.9" dy="15">SLUS_006.72</tspan><tspan x="64.9" dy="15">/ SCES_013.12</tspan></text>
+<rect x="332" y="53.5" width="79.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="371.7" y="72.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="371.7">MOVIE1..4</tspan></text>
+<rect x="147.9" y="27.5" width="132.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="214" y="45.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="214">MAIN/LANGS.EXE,</tspan><tspan x="214" dy="15">Europe only</tspan></text>
+<rect x="443.3" y="53.5" width="77.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="482" y="72.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="482">TITLE1..4</tspan></text>
+<rect x="572.6" y="14" width="105.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="625.4" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="625.4">MAIN or</tspan><tspan x="625.4" dy="15">MAIN/{UK,FR,</tspan><tspan x="625.4" dy="15">DE,IT,SP}</tspan></text>
+<rect x="588" y="93" width="74.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="625.4" y="111.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="625.4">DEMO1..4</tspan></text>
+<rect x="245.5" y="87.7" width="121" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="306" y="99.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="306">VRAM language word</tspan></text>
+<rect x="528.4" y="42.7" width="36.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="546.6" y="54.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="546.6">Start</tspan></text>
+<rect x="526.6" y="90.3" width="50.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="551.8" y="102.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="551.8">timeout</tspan></text>
+<rect x="436.1" y="139.8" width="124.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="498.6" y="151.7" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="498.6">exit or attract timeout</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Every transition calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c#L11"><code>patch()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c"><code>src/shared/patch.c</code></a>) before <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a>. The patch locates the BIOS return stub, writes it through the kernel pointer consumed by <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a>, and invokes <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c113.s#L9"><code>_96_init()</code></a> so the next CD-ROM open starts with clean ISO9660 state. Downstream executables hot-attach the boot-uploaded SPU waveform bank with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/ssinit_h.c#L7"><code>SsInitHot()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/snd/vm/vs_vh.c#L18"><code>SsVabOpenHead()</code></a>, and <code>SsVabFakeBody(0)</code>.</p>
+<h2 id="source-tree-and-chapter-map">Source tree and chapter map</h2>
+<p>The 175 game/shared C units partition cleanly into <code>src/SLUS/</code> (1), <code>src/shared/</code> (3), <code>src/TITLE/</code> (1), <code>src/MOVIE/</code> (1), <code>src/MAIN/</code> (105 across 12 domain directories plus <code>main.c</code>, <code>system.c</code>, <code>render.c</code>), and <code>src/DEMO/</code> (64 across 6 domain directories plus <code>main.c</code>, <code>system.c</code>, <code>cd.c</code>). Each unit is owned by exactly one of the 17 subsystem chapters below.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Chapter</th><th>Source seam</th><th class="align-right">Coverage</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="systems--boot-and-exec-chain.html">Boot sequence, resident arena, and exec chain</a></td><td><code>src/SLUS/</code>, <code>src/shared/</code>, <code>src/MAIN/lang/</code></td><td class="align-right">12 C + 1 S</td></tr>
+<tr><td><a href="systems--frame-loop-and-timing.html">Frame loop, pacing accumulator, and ordering tables</a></td><td><code>src/MAIN/{main,system}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/game_setup.c"><code>src/MAIN/menu/game_setup.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c"><code>src/MAIN/fx/ordering_table.c</code></a>, <code>src/DEMO/{main,system}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/menu/menu_restart.c"><code>src/DEMO/menu/menu_restart.c</code></a></td><td class="align-right">7 C</td></tr>
+<tr><td><a href="systems--rendering-and-vram.html">3D scene rendering, camera, and VRAM layout</a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/render.c"><code>src/MAIN/render.c</code></a>, <code>src/MAIN/{dice,fx,hud,resource}/</code>, <code>src/DEMO/{board,dice,hud,menu,player}/</code></td><td class="align-right">15 C</td></tr>
+<tr><td><a href="systems--character-mime-animation.html">Character MIME vertex-morph animation</a></td><td><code>src/MAIN/dice/model_*.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_actions.c"><code>src/MAIN/player/player_actions.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/player/player_animation.c"><code>src/DEMO/player/player_animation.c</code></a></td><td class="align-right">5 C</td></tr>
+<tr><td><a href="systems--audio-and-cd-da.html">Resident VAB sound effects and Red Book CD-DA</a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c"><code>src/MAIN/hud/sound_loop.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/cd.c"><code>src/DEMO/cd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/hud/sound_effects.c"><code>src/DEMO/hud/sound_effects.c</code></a></td><td class="align-right">4 C</td></tr>
+<tr><td><a href="systems--mdec-movies-and-title.html">MDEC movie and title stream players</a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc"><code>src/shared/str_player.inc</code></a></td><td class="align-right">2 C</td></tr>
+<tr><td><a href="systems--memory-card-and-saves.html">Memory Card driver and dual-copy save format</a></td><td><code>src/MAIN/card/</code></td><td class="align-right">2 C</td></tr>
+<tr><td><a href="systems--input-and-multitap.html">Multitap input, history ring, and hold thresholds</a></td><td><code>src/MAIN/player/{input_*,pad_status}.c</code>, <code>src/DEMO/player/{input_history,pad_status}.c</code></td><td class="align-right">5 C</td></tr>
+<tr><td><a href="systems--board-dice-and-movement.html">Board grid, die orientation, and player movement</a></td><td><code>src/MAIN/{board,dice,player,puzzle}/</code>, <code>src/DEMO/{board,dice,player}/</code></td><td class="align-right">20 C</td></tr>
+<tr><td><a href="systems--matching-chains-and-scoring.html">Connected-component matching, chains, and scoring</a></td><td><code>src/MAIN/{board,dice,player,score}/</code>, <code>src/DEMO/{dice,menu,player}/</code></td><td class="align-right">10 C</td></tr>
+<tr><td><a href="systems--game-modes-and-spawning.html">Mode rules, die spawning, and difficulty tables</a></td><td><code>src/MAIN/{board,menu,puzzle}/</code>, <code>src/DEMO/menu/</code></td><td class="align-right">12 C</td></tr>
+<tr><td><a href="systems--puzzle-mode-and-random-stages.html">Puzzle mode and seeded random stages</a></td><td><code>src/MAIN/{board,puzzle,resource}/</code>, <code>src/DEMO/{board,menu}/</code></td><td class="align-right">7 C</td></tr>
+<tr><td><a href="systems--cpu-opponents.html">Computer opponent heuristics</a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board.c"><code>src/MAIN/board/board.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/board/ai_pursuit.c"><code>src/DEMO/board/ai_pursuit.c</code></a></td><td class="align-right">2 C</td></tr>
+<tr><td><a href="systems--hud-effects-and-popups.html">Score popups, particles, and HUD panels</a></td><td><code>src/MAIN/{font,fx,hud,player,score}/</code>, <code>src/DEMO/hud/</code></td><td class="align-right">28 C</td></tr>
+<tr><td><a href="systems--menus-tutorials-and-gallery.html">Menus, interactive tutorials, and gallery unlocks</a></td><td><code>src/MAIN/{board,dice,menu,puzzle,resource}/</code>, <code>src/DEMO/{menu,player}/</code></td><td class="align-right">23 C</td></tr>
+<tr><td><a href="systems--fonts-text-and-localization.html">Font engines, Kanji ROM, and localization</a></td><td><code>src/MAIN/{font,hud}/</code>, <code>src/DEMO/hud/</code></td><td class="align-right">14 C</td></tr>
+<tr><td><a href="systems--attract-replays-and-recorder.html">Attract demos, replay scripts, and retail recorder</a></td><td><code>src/DEMO/attract/</code></td><td class="align-right">7 C</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="ownership-ledger">Ownership ledger</h2>
+<p>The ledger below partitions all 175 game/shared C translation units (plus <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>) without double-counting any file.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Chapter</th><th>Owned source paths</th><th class="align-right">Count</th></tr>
+</thead>
+<tbody>
+<tr><td>Boot sequence</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a>, <code>src/shared/{patch,tim}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>, <code>src/MAIN/lang/{language_select,flag_camera,flag_font,flag_labels,flag_manual,flag_options,flag_results,flag_selection,flag_transitions}.c</code></td><td class="align-right">12 C + 1 S</td></tr>
+<tr><td>Frame loop</td><td><code>src/MAIN/{main,system}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/menu/game_setup.c"><code>src/MAIN/menu/game_setup.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/ordering_table.c"><code>src/MAIN/fx/ordering_table.c</code></a>, <code>src/DEMO/{main,system}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/menu/menu_restart.c"><code>src/DEMO/menu/menu_restart.c</code></a></td><td class="align-right">7 C</td></tr>
+<tr><td>Rendering</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/render.c"><code>src/MAIN/render.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c"><code>src/MAIN/hud/display.c</code></a>, <code>src/MAIN/dice/{dice_models,dice_draw,dice_setup}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/mesh_packets.c"><code>src/MAIN/fx/mesh_packets.c</code></a>, <code>src/MAIN/resource/{resource_camera,resource_camera_debug}.c</code>, <code>src/DEMO/hud/{display,mesh_packets}.c</code>, <code>src/DEMO/dice/{dice_models,dice_draw}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/board/board_walls.c"><code>src/DEMO/board/board_walls.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/player/player_depth_render.c"><code>src/DEMO/player/player_depth_render.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/menu/resource_camera_debug.c"><code>src/DEMO/menu/resource_camera_debug.c</code></a></td><td class="align-right">15 C</td></tr>
+<tr><td>Character MIME</td><td><code>src/MAIN/dice/{model_parse,model_mime,model_restore}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_actions.c"><code>src/MAIN/player/player_actions.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/player/player_animation.c"><code>src/DEMO/player/player_animation.c</code></a></td><td class="align-right">5 C</td></tr>
+<tr><td>Audio and CD-DA</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/sound_loop.c"><code>src/MAIN/hud/sound_loop.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/cd.c"><code>src/DEMO/cd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/hud/sound_effects.c"><code>src/DEMO/hud/sound_effects.c</code></a></td><td class="align-right">4 C</td></tr>
+<tr><td>MDEC movies and title</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a></td><td class="align-right">2 C</td></tr>
+<tr><td>Memory Card</td><td><code>src/MAIN/card/{card,card_load_menu}.c</code></td><td class="align-right">2 C</td></tr>
+<tr><td>Input and Multitap</td><td><code>src/MAIN/player/{input_history,input_refresh,pad_status}.c</code>, <code>src/DEMO/player/{input_history,pad_status}.c</code></td><td class="align-right">5 C</td></tr>
+<tr><td>Board and movement</td><td><code>src/MAIN/player/{player_move,player_bounds}.c</code>, <code>src/MAIN/dice/{dice_queries,falling_die}.c</code>, <code>src/MAIN/puzzle/{puzzle_control,puzzle_projection}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board_control.c"><code>src/MAIN/board/board_control.c</code></a>, <code>src/DEMO/board/{grid_motion,die_control,die_math,die_push,die_relocate,die_roll,die_state,die_try_push}.c</code>, <code>src/DEMO/player/{player_bounds,player_queries,player_lifecycle}.c</code>, <code>src/DEMO/dice/{dice_queries,falling_die}.c</code></td><td class="align-right">20 C</td></tr>
+<tr><td>Matching and scoring</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/player/player_flags.c"><code>src/MAIN/player/player_flags.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_cleanup.c"><code>src/MAIN/dice/dice_cleanup.c</code></a>, <code>src/MAIN/score/{round_score_compare,round_tallies,result_grades}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_completion.c"><code>src/MAIN/board/stage_completion.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/player/player_flags.c"><code>src/DEMO/player/player_flags.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/dice/dice_cleanup.c"><code>src/DEMO/dice/dice_cleanup.c</code></a>, <code>src/DEMO/menu/{result_grades,mode_results}.c</code></td><td class="align-right">10 C</td></tr>
+<tr><td>Modes and spawning</td><td><code>src/MAIN/puzzle/{trial_modes,progress_records}.c</code>, <code>src/MAIN/menu/{game_mode_dispatch,game_mode_control,mode_transition}.c</code>, <code>src/MAIN/board/{preset_one_limits,preset_two_limits,preset_three_limits}.c</code>, <code>src/DEMO/menu/{game_mode_dispatch,mode_transition,mode_select,progress_records}.c</code></td><td class="align-right">12 C</td></tr>
+<tr><td>Puzzle and random stages</td><td><code>src/MAIN/puzzle/{puzzle_stages,progress_flags}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_editor.c"><code>src/MAIN/board/stage_editor.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/resource/resource_helpers.c"><code>src/MAIN/resource/resource_helpers.c</code></a>, <code>src/DEMO/board/{stage_preview,stage_select}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/menu/puzzle_result.c"><code>src/DEMO/menu/puzzle_result.c</code></a></td><td class="align-right">7 C</td></tr>
+<tr><td>CPU opponents</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board.c"><code>src/MAIN/board/board.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/board/ai_pursuit.c"><code>src/DEMO/board/ai_pursuit.c</code></a></td><td class="align-right">2 C</td></tr>
+<tr><td>HUD and effects</td><td><code>src/MAIN/score/{score_popups,score_flash,score_pending,popup_spawn,popup_draw,popup_text}.c</code>, <code>src/MAIN/fx/{effect_color,effect_packets,particle_draw,spark_quads,sprite_setup}.c</code>, <code>src/MAIN/hud/{banner,notice_draw,number_draw,hud_passes,hud_projection,status_panels}.c</code>, <code>src/MAIN/player/{player_alerts,player_labels,player_markers}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/exhibition_text.c"><code>src/MAIN/font/exhibition_text.c</code></a>, <code>src/DEMO/hud/{banner,effect_setup,hud_projection,notice_draw,popup_draw,popup_spawn,sprite_setup}.c</code></td><td class="align-right">28 C</td></tr>
+<tr><td>Menus and gallery</td><td><code>src/MAIN/menu/{menu_setup,menu_camera,menu_zoom,menu_transitions,menu_labels,menu_tutorials,game_type_menu,config_menu_control,manual,manual_menu_control}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/board_menu.c"><code>src/MAIN/board/board_menu.c</code></a>, <code>src/MAIN/resource/{resource_menu,resource_join}.c</code>, <code>src/MAIN/puzzle/{gallery,puzzle_examples}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/dice/dice_examples.c"><code>src/MAIN/dice/dice_examples.c</code></a>, <code>src/DEMO/menu/{menu_camera,menu_zoom,menu_transitions,game_type_labels,resource_menu,practice_settings}.c</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/player/player_join.c"><code>src/DEMO/player/player_join.c</code></a></td><td class="align-right">23 C</td></tr>
+<tr><td>Fonts and localization</td><td><code>src/MAIN/font/{menu_text,font_data,font_data_eu,font_draw,font_scaled_digits,font_strings,glyphs,help_text,help_text_eu}.c</code>, <code>src/MAIN/hud/{display_help,display_messages}.c</code>, <code>src/DEMO/hud/{display_help,font_draw,glyphs}.c</code></td><td class="align-right">14 C</td></tr>
+<tr><td>Attract and recorder</td><td><code>src/DEMO/attract/{attract_start,attract_transition,attract_progress,replay_state,replay_events,recording,recording_pal}.c</code></td><td class="align-right">7 C</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="sony-runtime-library-41-and-libsn-families">Sony Runtime Library 4.1 and <code>LIBSN</code> families</h2>
+<p>The 14 library directories under <code>src/lib/</code> reconstruct the linked Sony PlayStation Programmer Tool Runtime Library 4.1 families (<code>api</code>, <code>c2</code>, <code>card</code>, <code>cd</code>, <code>etc</code>, <code>gpu</code>, <code>gte</code>, <code>libds</code>, <code>libgs</code>, <code>press</code>, <code>snd</code>, <code>spu</code>, and NEWS-OS <code>cc 2.11</code>-built <code>libtap</code>) alongside SN Systems&#39; <code>libsn</code>, totaling 214 C units and 123 assembly units inventoried in <a href="assembly.html">assembly inventory</a> and <a href="building.html">building</a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="../index.html">&larr; Title page</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="formats.html">2. Formats &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

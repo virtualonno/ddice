@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Card driver and dual-copy save format | Devil Dice Technical Reference</title>
+<meta name="description" content="The save manager is an asynchronous BIOS event machine wrapped in a menu state machine.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--memory-card-and-saves.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--memory-card-and-saves.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Memory Card driver and dual-copy save format | Devil Dice Technical Reference">
+<meta property="og:description" content="The save manager is an asynchronous BIOS event machine wrapped in a menu state machine.">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Memory Card driver and dual-copy save format | Devil Dice Technical Reference">
+<meta name="twitter:description" content="The save manager is an asynchronous BIOS event machine wrapped in a menu state machine.">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Memory Card driver and dual-copy save format","description":"The save manager is an asynchronous BIOS event machine wrapped in a menu state machine.","url":"https://virtualonno.github.io/ddice/book/systems--memory-card-and-saves.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Memory Card driver and dual-copy save format","item":"https://virtualonno.github.io/ddice/book/systems--memory-card-and-saves.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 10. Memory Card driver and dual-copy save format</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 10</p>
+<h1 id="memory-card-driver-and-dual-copy-save-format">Memory Card driver and dual-copy save format</h1>
+</header>
+<section class="chapter-lead">
+<p>The save manager is an asynchronous BIOS event machine wrapped in a menu state machine. One 8 KiB block contains a 512-byte <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L669"><code>CARD_HEADER</code></a>, two independently checked payloads, and a deliberate USA/EU upper-header stack leak. A valid load copies <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a> and four <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a> records, then rebinds every callback-bearing field to the current executable.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#bios-event-layer">BIOS event layer</a></li>
+<li><a href="#five-step-probe">Five-step probe</a></li>
+<li><a href="#menu-controller">Menu controller</a></li>
+<li><a href="#physical-block-and-payload-offsets">Physical block and payload offsets</a></li>
+<li><a href="#record-layouts">Record layouts</a></li>
+<li><a href="#title-and-icon-defects">Title and icon defects</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;10.&quot;;">
+<h2 id="bios-event-layer">BIOS event layer</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L19"><code>card_init()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c"><code>src/MAIN/card/card.c</code></a> calls <code>InitCARD(mode)</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/card/init.c#L28"><code>StartCARD()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c112.s#L7"><code>_bu_init()</code></a>, and <code>ChangeClearPAD(0)</code>, then opens eight events inside a critical section. <code>card_ev0</code> through <code>card_ev3</code> are <code>SwCARD</code> completion, error, timeout, and new-card events; <code>card_ev10</code> through <code>card_ev13</code> are the matching <code>HwCARD</code> events. All are enabled after leaving the critical section.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L72"><code>card_poll_software_event()</code></a> returns the first pending software result: 1 for <code>card_ev0</code>, 2 for error, 3 for timeout, 4 for new card, or zero. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L60"><code>card_poll_software_events_timed()</code></a> tests all four and lets the last signaled event win; its <code>card_timeout</code> counter forces result 2 once <code>card_timeout++ &gt;= 120</code>. That 120 is a poll count, normally one call per video frame, not a BIOS timeout unit. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L90"><code>card_wait_hardware_event()</code></a> spins until one of the four hardware events fires. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L81"><code>card_clear_software_events()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L100"><code>card_clear_hardware_events()</code></a> consume pending flags.</p>
+<p>Directory operations use <code>bu00:</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L108"><code>card_scan_directory()</code></a> fills 15 <code>DIRENTRY</code> records, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L124"><code>card_count_free_blocks()</code></a> sums their byte sizes divided by 8192 and returns <code>15 - size</code>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L135"><code>card_directory_has_name_prefix()</code></a> compares the requested filename until its null terminator or 21 characters. A longer directory name beginning with the requested name therefore matches.</p>
+<h2 id="five-step-probe">Five-step probe</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L195"><code>card_poll_status()</code></a> advances <code>card_step</code> through five phases:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right"><code>card_step</code></th><th>Operation</th><th>Completion</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td><code>_card_info(channel)</code></td><td>clear <code>card_timeout</code>, go to 1</td></tr>
+<tr><td class="align-right">1</td><td>wait for software event</td><td>done publishes OK or proceeds to load; timeout publishes <code>-1</code>; new card clears then loads; error publishes <code>-3</code></td></tr>
+<tr><td class="align-right">2</td><td><code>_card_load(channel)</code></td><td>clear software events, go to 3</td></tr>
+<tr><td class="align-right">3</td><td>wait for software event</td><td>done sets <code>card_loaded</code>; timeout <code>-1</code>; new card <code>-2</code>; error <code>-3</code></td></tr>
+<tr><td class="align-right">4</td><td>publish</td><td>copies <code>card_status</code> to <code>card_result</code>, resets to 0</td></tr>
+</tbody>
+</table>
+</div>
+<p>A successful already-loaded card can publish without <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/card/c172.s#L7"><code>_card_load()</code></a>; a newly detected card has the clear and load path. <code>card_loaded</code> is cleared on every failure, forcing a fresh directory/load sequence on the next round.</p>
+<h2 id="menu-controller">Menu controller</h2>
+<p><code>card_menu_state</code> uses fourteen reachable numeric states in <code>card_load_menu.c</code>: 0 idle, 1 checking save, 2 checking load, 3 overwrite confirmation, 4 formatting, 5 post-format probe, 6 overwrite prompt, 7 unformatted-card prompt, 8 save preparation, 9 asynchronous write, 10 read preparation, 11 asynchronous read, 12 format attempt, and 13 retry-write preparation. The state variable is intentionally numeric in the matched source; the names above describe the branches rather than introducing a new enum.</p>
+<p><code>card_operation_result</code> has ten meaningful published outcomes: 4 save finished, 6 load finished, 9 no data, 10 card full, 11 save error, 12 load error, 13 format error, 15 data broken, plus the in-progress sentinel <code>-1</code> and the autoload no-card/error result 2. A plain save that finds the filename goes to state 6; confirmation moves to state 3 and then 13. An unformatted card goes to state 7, and confirmation goes to state 4. A load with no filename publishes 9. A format retries up to the source-defined count and publishes 13 on failure.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L388"><code>update_card_autoload()</code></a> starts in state 2, treats no-card as result 2 and broken data as result 15, and keeps a multilingual failure latched in <code>card_autoload_state == 3</code> until input. The option menu and the auto-loader both call <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L195"><code>card_poll_status()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L498"><code>start_card_menu_operation()</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L616"><code>poll_card_menu_io_completion()</code></a> every frame.</p>
+<h2 id="physical-block-and-payload-offsets">Physical block and payload offsets</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L669"><code>CARD_HEADER</code></a> is exactly 512 bytes: <code>id[2]</code> at 0, <code>icon_type</code> at 2, <code>blocks</code> at 3, <code>title[64]</code> at 4, <code>zero_fill[28]</code> at 68, <code>palette[8]</code> at 96, and <code>icons[3][32]</code> at 128. The save buffer is:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th class="align-right">Size</th><th>Object</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right"><code>0x000</code></td><td class="align-right">512</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L669"><code>CARD_HEADER</code></a></td></tr>
+<tr><td class="align-right"><code>0x200</code></td><td class="align-right">1024</td><td>copy 1 <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a></td></tr>
+<tr><td class="align-right"><code>0x600</code></td><td class="align-right">400</td><td>copy 1 <code>PLAYER_CONFIG[4]</code></td></tr>
+<tr><td class="align-right"><code>0x7D0</code></td><td class="align-right">1</td><td>copy 1 checksum</td></tr>
+<tr><td class="align-right"><code>0x7D1</code></td><td class="align-right">1024</td><td>copy 2 <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a></td></tr>
+<tr><td class="align-right"><code>0xBD1</code></td><td class="align-right">400</td><td>copy 2 <code>PLAYER_CONFIG[4]</code></td></tr>
+<tr><td class="align-right"><code>0xDAC</code></td><td class="align-right">1</td><td>copy 2 checksum</td></tr>
+<tr><td class="align-right"><code>0xDAD</code></td><td class="align-right">4691</td><td>zeroed tail</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L498"><code>start_card_menu_operation()</code></a> clears all 8192 bytes, writes the header, copies the two records, and accumulates bytes 512 through 1999 into byte 2000, then increments it. It repeats that operation over bytes 2001 through 3499 into byte 3500. On load, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L616"><code>poll_card_menu_io_completion()</code></a> subtracts those ranges and decrements the stored byte; a zero result is valid. Thus the effective test is <code>(sum(payload) + 1) &amp; 255 == 0</code>; an erased all-zero payload does not validate because its stored checksum remains zero before the decrement.</p>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 210" width="710" height="210" role="img" aria-label="Dual-copy Memory Card block">
+<defs>
+<pattern id="byf-hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Dual-copy Memory Card block (8192 B, little-endian)</text>
+<rect x="18" y="54" width="144.9" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="90.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">SC header</text>
+<text x="90.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">CARD_HEADER (512 B)</text>
+<rect x="162.9" y="54" width="187.9" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="164.9" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x200</text>
+<text x="256.9" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">display state 1</text>
+<text x="256.9" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">DISPLAY_STATE (1024 B)</text>
+<rect x="350.9" y="54" width="165.2" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="352.9" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x600</text>
+<text x="433.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">mode configs 1</text>
+<text x="433.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PLAYER_CONFIG[4] (400 B)</text>
+<rect x="516.1" y="54" width="94.9" height="54" fill="url(#byf-hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="518.1" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x790</text>
+<rect x="523.8" y="65.3" width="79.5" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="563.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">zero pad 1</text>
+<text x="563.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">padding (64 B)</text>
+<rect x="611" y="54" width="81" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="613" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x7D0</text>
+<text x="651.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">checksum 1</text>
+<text x="651.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u_char (1 B)</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x7D1</text>
+<rect x="18" y="138" width="153.6" height="54" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x7D1</text>
+<text x="94.8" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">display state 2</text>
+<text x="94.8" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">DISPLAY_STATE (1024 B)</text>
+<rect x="171.6" y="138" width="151.8" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="173.6" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xBD1</text>
+<text x="247.6" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">mode configs 2</text>
+<text x="247.6" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PLAYER_CONFIG[4] (400 B)</text>
+<rect x="323.5" y="138" width="92.9" height="54" fill="url(#byf-hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="325.5" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xD61</text>
+<rect x="330.2" y="149.3" width="79.5" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="369.9" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">zero pad 2</text>
+<text x="369.9" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">padding (75 B)</text>
+<rect x="416.4" y="138" width="81.2" height="54" fill="#e6e6e6" stroke="#000000" stroke-width="1.0"/>
+<text x="418.4" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xDAC</text>
+<text x="457" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">checksum 2</text>
+<text x="457" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">u_char (1 B)</text>
+<rect x="497.6" y="138" width="194.4" height="54" fill="url(#byf-hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="499.6" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0xDAD</text>
+<rect x="549.8" y="149.3" width="90" height="31.5" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="594.8" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">zero tail</text>
+<text x="594.8" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">padding (4691 B)</text>
+<text x="692" y="134" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x2000</text>
+</svg>
+</div>
+<figcaption><strong>Figure 10.1:</strong> The first valid copy wins; the second copy is a recovery source.</figcaption>
+</figure>
+<p>The first valid copy wins. A bad first checksum and good second checksum loads from offsets 2001 and 3025. If both are bad, the read retries three times and publishes result 15. A valid copy is copied directly into <code>display_state</code> and <code>mode_configs</code>; the loaded function-pointer words are not trusted.</p>
+<h2 id="record-layouts">Record layouts</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a> is exactly 1,024 bytes with zero trailing padding: <code>speed</code>, <code>bgm_volume</code>, <code>se_volume</code>, and <code>sound_mode</code> at offsets 0–15; <code>enabled[100]</code> at 16–415; <code>packed[256]</code> at 416–671; <code>records[3][8]</code> (24 × 12-byte <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L11"><code>SCORE_RECORD</code></a> entries) at 672–959; <code>times[10]</code> at 960–999; <code>width</code>, <code>height</code>, <code>screen_y</code>, and <code>ready</code> at 1000–1015; and zero-initialized <code>screen_option_a</code> and <code>screen_option_b</code> at 1016–1023. The two tail options are saved verbatim even though <code>init_display_state()</code> zeroes them.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a> is 100 bytes. The first 56 bytes are fourteen integers—<code>mode</code>, <code>width</code>, <code>depth</code>, <code>player_count</code>, <code>object_count</code>, <code>initial_dice</code>, <code>model</code>, <code>mode_param</code>, <code>offset</code>, <code>extra_flag</code>, <code>theme</code>, <code>bgm_track</code>, <code>alt_bgm_track</code>, and <code>kind</code>. <code>camera</code> occupies 24 bytes (<code>pitch</code>, <code>yaw</code>, <code>x</code>, <code>y</code>, <code>z</code>, <code>distance</code>), four callback pointers occupy 16 bytes, and <code>camera_aux</code> is the final integer. Four records occupy 400 bytes.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L840"><code>restore_mode_config_callbacks()</code></a> rebinds all sixteen callback fields in four records: Trial gets <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L39"><code>update_trial_die_spawn_and_warning_music</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_completion.c#L7"><code>check_trial_stage_completion</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/hud_passes.c#L27"><code>draw_score_hud_pass</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1049"><code>draw_score_and_join_hud_layer</code></a>; Battle gets <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L187"><code>update_fixed_interval_die_spawn</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/board/stage_completion.c#L15"><code>determine_two_player_round_result</code></a>, <code>draw_battle_hud_effects_pass</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1107"><code>draw_clock_and_slot_hud</code></a>; Wars gets <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/puzzle/trial_modes.c#L219"><code>update_multiplayer_interior_die_spawn</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L22"><code>check_last_surviving_player</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/hud_passes.c#L70"><code>draw_puzzle_hud_pass</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1128"><code>draw_player_status_and_clock_hud</code></a>; Puzzle gets <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/display.c#L23"><code>noop_die_update</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/score/round_tallies.c#L38"><code>check_round_end_and_update_player_audio</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/hud/hud_passes.c#L45"><code>draw_minimal_hud_pass</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/fx/effect_color.c#L1066"><code>draw_puzzle_progress_hud</code></a>.</p>
+<h2 id="title-and-icon-defects">Title and icon defects</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L688"><code>build_card_save_header()</code></a> writes <code>SC</code>, one block, and a Shift-JIS title. With no completed numbered Puzzle stage it appends the full-width form of <code>Alea jacta est!</code>; otherwise it appends the three rank letters encoded from <code>display_state.times[0]</code> as X, A, B, C, or D. Depending on the saved state it then appends the remaining ordinary Puzzle count, the random-stage count, a star count, and one of <code>Superior!</code>, <code>WH Master!</code>, or <code>No Dice!</code>. The title is built with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L849"><code>append_card_title_character()</code></a> for ASCII digits and letters, not with a UTF-8 conversion.</p>
+<p>Japan uses <code>DD_CARD_ICON_TYPE == 0x13</code>, so all three 128-byte icon frames are copied. USA and Europe use <code>0x11</code>; only <code>icons[0]</code> is initialized. The whole <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L669"><code>CARD_HEADER</code></a> is then copied from the automatic local object, so bytes 256 through 511 contain the uninitialized upper icon-frame area in those builds. This is the source-level stack leak, not a designed second static icon.</p>
+<p>The card path has three independent contracts: BIOS event polling, a numeric menu/retry machine, and a redundant raw record. Recovery is explicit, but function pointers are rebound and USA/EU header bytes 256–511 preserve the original uninitialized copy.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c"><code>src/MAIN/card/card.c</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L19"><code>card_init()</code></a>, event polling, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card.c#L195"><code>card_poll_status()</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c"><code>src/MAIN/card/card_load_menu.c</code></a></td><td>menu states, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L498"><code>start_card_menu_operation()</code></a>, checksum recovery, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/card/card_load_menu.c#L669"><code>CARD_HEADER</code></a>, title builder</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h"><code>include/dd/state.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L19"><code>DISPLAY_STATE</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/state.h#L40"><code>PLAYER_CONFIG</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/main_config.h"><code>include/dd/main_config.h</code></a></td><td>card filename, icon type, regional title constants</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--mdec-movies-and-title.html">&larr; 9. MDEC movie and title stream players</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--input-and-multitap.html">11. Multitap input, history ring, and hold thresholds &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

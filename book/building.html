@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building | Devil Dice Technical Reference</title>
+<meta name="description" content="Every Devil Dice executable builds from source using the original PlayStation toolchain shape: SN Systems PsyQ 4.1 (CPPPSX, CC1PSX cygnus-2.7.2-970404...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/building.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/building.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building | Devil Dice Technical Reference">
+<meta property="og:description" content="Every Devil Dice executable builds from source using the original PlayStation toolchain shape: SN Systems PsyQ 4.1 (CPPPSX, CC1PSX cygnus-2.7.2-970404...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Every Devil Dice executable builds from source using the original PlayStation toolchain shape: SN Systems PsyQ 4.1 (CPPPSX, CC1PSX cygnus-2.7.2-970404...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Building","description":"Every Devil Dice executable builds from source using the original PlayStation toolchain shape: SN Systems PsyQ 4.1 (CPPPSX, CC1PSX cygnus-2.7.2-970404...","url":"https://virtualonno.github.io/ddice/book/building.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Building","item":"https://virtualonno.github.io/ddice/book/building.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix A. Building</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix A</p>
+<h1 id="building">Building</h1>
+</header>
+<section class="chapter-lead">
+<p>Every Devil Dice executable builds from source using the original PlayStation toolchain shape: SN Systems PsyQ 4.1 (<code>CPPPSX</code>, <code>CC1PSX</code> <code>cygnus-2.7.2-970404</code> at <code>-O3 -G8</code> with unsigned <code>char</code>, <code>ASPSX</code> 2.67, <code>DMPSX</code> 3.03), Sony Runtime Library 4.1 GCC 2.7.2 and NEWS-OS 4.2.1R <code>cc2.11</code> (<code>LIBTAP:TAP</code>), and <code>PSYLINK</code> 2.73. All 14 runtime libraries under <code>src/lib/</code> are verified from source under the full period Unix/DOS compiler recipes, while standalone <code>build.sh</code> runs in <code>kit-libraries</code> mode (compiling all 176 game/startup units from source, linking against user-supplied SHA-256-verified PsyQ 4.1 <code>.LIB</code> archives because Sony&#39;s Unix library compilers and NEWS-OS <code>cc2.11</code> were not shipped in the retail kit, and verifying all 47 output SHA-256 digests against the retail discs).</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#toolchain-and-abi">Toolchain and ABI</a></li>
+<li><a href="#verifying-with-buildsh">Verifying with build.sh</a></li>
+<li><a href="#program-recipes">Program recipes</a></li>
+<li><a href="#object-order-and-source-boundaries">Object order and source boundaries</a></li>
+<li><a href="#bounded-runtime-verification">Bounded runtime verification</a></li>
+<li><a href="#modern-compiler-shiftability-across-regions">Modern compiler shiftability across regions</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;A.&quot;;">
+<h2 id="toolchain-and-abi">Toolchain and ABI</h2>
+<p>Game C units compile with <code>CC1PSX</code> (GCC 2.7.2, <code>cygnus-2.7.2-970404</code>) at <code>-O3 -G8</code> with unsigned <code>char</code>, assemble with <code>ASPSX</code> 2.67, and link with <code>PSYLINK</code> 2.73 (shipped with PsyQ 4.3; PsyQ 4.1&#39;s <code>PSYLINK</code> 2.60 lays out <code>COMMON</code> symbols differently). Startup is either SN Systems&#39; <code>2MBYTE.OBJ</code> (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>) or <code>LIBSN</code>. The 14 linked Sony PsyQ 4.1 Runtime Libraries under <code>src/lib/</code> compile from source with GCC 2.7.2 (<code>-O2 -G0 -fsigned-char -mmips-as</code>, plus <code>-mhard-float</code> for <code>LIBGPU</code>, <code>LIBSPU</code>, <code>LIBGS</code>, <code>LIBSND</code>, and <code>LIBCD:{BIOS,ISO9660,TOC,SYS}</code>), PsyQ 3.5/3.3 DOS for <code>LIBSN</code>, and Sony NEWS-OS 4.2.1R <code>cc2.11</code> (<code>-O2 -G0</code>, ECOFF v1) for <code>LIBTAP:TAP</code>.</p>
+<p><code>-G8</code> makes small data and <code>$gp</code>-relative addressing depend on translation-unit visibility. At <code>-O3</code>, same-file callees can inline, so translation-unit boundaries and definition order are byte-producing inputs. Uninitialized globals become <code>COMMON</code> symbols ordered by <code>ASPSX</code>&#39;s 8-bit name hash (<code>sum(bytes) mod 256</code>) and placed by <code>PSYLINK</code> 2.73 after each object&#39;s <code>.bss</code>.</p>
+<h2 id="verifying-with-buildsh">Verifying with <code>build.sh</code></h2>
+<p>No original disc images, executables, or Sony SDK files ship in the public repository. The build tables in <code>config/devildice/</code> declare every pinned tool, header, flag, kit library archive, and output executable by SHA-256. Run <code>sh build.sh</code> with your copies of the pinned PsyQ 4.1/4.3 tools, headers, and <code>.LIB</code> archives to verify all inputs by SHA-256, compile all 176 game/startup units from source, link all 47 executables (<code>0</code> stated bytes), and verify every executable SHA-256 end-to-end. Rebuilding the 14 decompiled runtime libraries under <code>src/lib/</code> from source additionally uses the pinned Unix GCC 2.7.2, PsyQ 3.5/3.3 DOS, and NEWS-OS 4.2.1R <code>cc2.11</code> library recipes above.</p>
+<p>On GitHub, <code>.github/workflows/verify.yml</code> publishes the committed match reports under <code>config/devildice/reports/</code> without compiling in CI and skips cleanly on forks.</p>
+<h2 id="program-recipes">Program recipes</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Program family</th><th>Command file</th><th>Startup</th><th>Regional role</th></tr>
+</thead>
+<tbody>
+<tr><td>boot</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/SLUS.LNK"><code>src/SLUS/SLUS.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td>JP, US, EU boot images (<code>SCPS</code>, <code>SLUS</code>, <code>SCES</code>)</td></tr>
+<tr><td>main</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN.LNK"><code>src/MAIN/MAIN.LNK</code></a></td><td><code>LIBSN</code></td><td>Japan and USA main game</td></tr>
+<tr><td>main EU</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU.LNK"><code>src/MAIN/MAIN_EU.LNK</code></a></td><td><code>LIBSN</code></td><td>five localized PAL games (<code>UK</code>, <code>FR</code>, <code>DE</code>, <code>IT</code>, <code>SP</code>)</td></tr>
+<tr><td>language selector</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/MAIN_EU_LANGS.LNK"><code>src/MAIN/MAIN_EU_LANGS.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td>EU 3D flag-die language selector</td></tr>
+<tr><td>demo</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO.LNK"><code>src/DEMO/DEMO.LNK</code></a></td><td><code>LIBSN</code></td><td>JP and US attract images (<code>DEMO1</code>–<code>4</code>)</td></tr>
+<tr><td>demo EU</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/DEMO/DEMO_EU.LNK"><code>src/DEMO/DEMO_EU.LNK</code></a></td><td><code>LIBSN</code></td><td>EU PAL attract images (<code>DEMO1</code>–<code>4_EU</code>)</td></tr>
+<tr><td>title</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/TITLE.LNK"><code>src/TITLE/TITLE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td>title MDEC loops (<code>TITLE1</code>–<code>4</code>)</td></tr>
+<tr><td>movie</td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/MOVIE.LNK"><code>src/MOVIE/MOVIE.LNK</code></a></td><td><code>2MBYTE.OBJ</code></td><td>opening and attract MDEC players (<code>MOVIE1</code>–<code>4</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Across these eight command files, the tree produces <strong>47 byte-exact executables</strong> from <strong>175 game/shared C units</strong>, <strong>1 shared startup assembly unit</strong> (<a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a>), and <strong>14 Sony PsyQ 4.1 library families</strong> (<strong>214 C units and 123 assembly units</strong>, inventoried in <a href="assembly.html">assembly inventory</a>).</p>
+<h2 id="object-order-and-source-boundaries">Object order and source boundaries</h2>
+<p>Each command file&#39;s <code>include</code> order is the exact linked object order. Keep routines beside their matched neighbors when refactoring. Mixed <code>$gp</code>-relative versus <code>lui</code>/<code>lo</code> accesses to one small-data cell identify a translation-unit boundary. Inlining and <code>COMMON</code> placement must be evaluated together: a clean compile with a different partition is not an equivalent build.</p>
+<h2 id="bounded-runtime-verification">Bounded runtime verification</h2>
+<p>Alongside byte-for-byte executable verification across all 47 images, rebuilt multi-executable <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> chains are verified against unmodified Redump retail discs under deterministic PlayStation hardware emulation (mounting rebuilt child executables on the rebuilt disc while the reference side boots the unmodified retail disc). Every scenario matches across display VRAM, GP0 command stream, SPU, CD, and Memory Card planes:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Scenario</th><th>Region &amp; timing</th><th class="align-right">Frames</th><th>Rebuilt <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec</code></a> chain &amp; verified hardware witnesses</th></tr>
+</thead>
+<tbody>
+<tr><td><code>usa_trial_gameplay</code></td><td>USA (<code>SLUS-00672</code>), NTSC 60 Hz</td><td class="align-right">1,400</td><td><code>SLUS_006.72</code> → <code>MOVIE1.EXE</code> (frame 302) → <code>MAIN.EXE</code> (frame 455) → live Level 01 Trial gameplay via <code>LIBTAP</code> (<code>TMD/DICE.TMD</code> read, 131,196 GP0 polygons, 597 distinct frames).</td></tr>
+<tr><td><code>usa_memcard_save</code></td><td>USA (<code>SLUS-00672</code>), NTSC 60 Hz</td><td class="align-right">1,800</td><td><code>SLUS_006.72</code> → <code>MOVIE1.EXE</code> → <code>MAIN.EXE</code> → <code>SAVE DATA?</code> (<code>Cross</code> = YES) executing asynchronous BIOS <code>bu00:BASLUS-00672XI</code> dual-copy save (<code>memcard_written</code>, 158,664 GP0 polygons, 566 distinct frames).</td></tr>
+<tr><td><code>usa_multitap_wars_5p</code></td><td>USA (<code>SLUS-00672</code>), NTSC 60 Hz, <code>--multitap</code></td><td class="align-right">1,850</td><td><code>SLUS_006.72</code> → <code>MOVIE1.EXE</code> → <code>MAIN.EXE</code> → <code>WARS</code> <code>ENTRY</code> joining all 5 human players simultaneously via 4-slot <code>0x80</code> <code>LIBTAP</code> Multitap (<code>1A</code>–<code>1D</code>) + Port 2 direct, live 5-player movement and Wars damage orbs (675,062 GP0 polygons, 643 distinct frames).</td></tr>
+<tr><td><code>usa_attract_demo_chain</code></td><td>USA (<code>SLUS-00672</code>), NTSC 60 Hz</td><td class="align-right">1,400</td><td><code>SLUS_006.72</code> → <code>MOVIE1.EXE</code> (frame 302, <code>PADLright</code> chapter skip) → <code>DEMO1.EXE</code> (frame 608, live 5-player attract recording on older <code>src/DEMO/</code> lineage) → <code>MOVIE2.EXE</code> (frame 796; 102,423 GP0 polygons, 215 distinct frames).</td></tr>
+<tr><td><code>japan_xi_trial</code></td><td>Japan (<code>SCPS-10051</code>), NTSC-J 60 Hz</td><td class="align-right">1,400</td><td><code>SCPS_100.51</code> → <code>MOVIE1.EXE</code> (frame 319) → <code>MAIN.EXE</code> (frame 607) → <code>XI [sai]</code> menu and Level 01 Trial gameplay via Circle confirm (100,490 GP0 polygons, 507 distinct frames).</td></tr>
+<tr><td><code>europe_langs_to_uk_pal</code></td><td>Europe (<code>SCES-01312</code>), PAL 50 Hz</td><td class="align-right">1,900</td><td><code>SCES_013.12</code> → <code>MAIN/LANGS.EXE</code> (frame 357, 3D flag cross → <code>ENGLISH</code> writing VRAM <code>{960, 256, 16, 1}</code>) → <code>MOVIE1.EXE</code> (frame 707, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L225"><code>StoreImage</code></a> readback) → <code>MAIN/UK.EXE</code> (frame 870, 511-line PAL 50 Hz gameplay; 194,099 GP0 polygons, 1,025 distinct frames).</td></tr>
+</tbody>
+</table>
+</div>
+<p>Runtime claims remain bounded to these deterministic scenarios and executables; they do not claim exhaustive coverage of all 100 numbered puzzles, 1,000 random seeds, or non-UK European language binaries.</p>
+<h2 id="modern-compiler-shiftability-across-regions">Modern compiler shiftability across regions</h2>
+<p>To verify that the reconstructed game C is genuinely shiftable and free of hardcoded code/data layout assumptions rather than tied to <code>CC1PSX</code> 2.7.2 layout, the source tree also compiles cleanly under modern Clang 20.1.2 (<code>-O2 -funsigned-char</code>, including 64-bit LP64 soundness checks with zero cross-TU AST conflicts across all five build trees) and links into standalone bootable PS-X executables with shifted code, data, and entry addresses across all three retail regions:</p>
+<ul>
+<li><strong>USA (<code>SLUS-00672</code>, NTSC 60 Hz):</strong> <code>SLUS_006.72</code>, <code>MOVIE1.EXE</code>, <code>MAIN.EXE</code> (+36,864 B, entry shifted <code>+0x8830</code> B), and <code>DEMO1.EXE</code> boot against the retail disc through 1,400 frames and 46 disc file reads into live 3D Trial gameplay.</li>
+<li><strong>Japan (<code>SCPS-10051</code>, NTSC-J 60 Hz):</strong> <code>SCPS_100.51</code>, <code>MOVIE1.EXE</code>, and <code>MAIN.EXE</code> (entry shifted <code>+0x8328</code> B) boot through 1,400 frames and 47 disc file reads into live <code>XI [sai]</code> gameplay.</li>
+<li><strong>Europe (<code>SCES-01312</code>, PAL 50 Hz):</strong> <code>SCES_013.12</code>, <code>MAIN/LANGS.EXE</code> (entry shifted <code>+0x9224</code> B), <code>MOVIE1.EXE</code>, and <code>MAIN/UK.EXE</code> (entry shifted <code>+0x891C</code> B) boot through 1,900 frames and 50 disc file reads across the 3D flag selector, VRAM <code>{960, 256, 16, 1}</code> handoff, and live 50 Hz PAL gameplay.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Build evidence</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/*/*.LNK</code></td><td>program-specific object include order</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/2mbyte.s"><code>src/shared/2mbyte.s</code></a></td><td>startup object used by boot, title, movie, and <code>LANGS</code></td></tr>
+<tr><td><code>src/lib/</code></td><td>PsyQ 4.1 runtime library families and <code>.LST</code> member orders</td></tr>
+<tr><td><code>docs/build-identities.md</code></td><td>complete 47-executable and pinned-tool SHA-256 registry</td></tr>
+<tr><td><code>build.sh</code></td><td>standalone cold build and SHA-256 verification script</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="findings--dormant-code-and-dev-tools.html">&larr; 26. Dormant code and shipped development tools</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="build-identities.html">B. Build identities &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

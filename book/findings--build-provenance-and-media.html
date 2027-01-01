@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build provenance and disc media forensics | Devil Dice Technical Reference</title>
+<meta name="description" content="Across the three retail discs and 47 executables, binary artifacts preserve direct forensic evidence of Shift&#39;s 1998 build hosts, Sony&#39;s cross-compiler...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/findings--build-provenance-and-media.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/findings--build-provenance-and-media.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build provenance and disc media forensics | Devil Dice Technical Reference">
+<meta property="og:description" content="Across the three retail discs and 47 executables, binary artifacts preserve direct forensic evidence of Shift&#39;s 1998 build hosts, Sony&#39;s cross-compiler...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build provenance and disc media forensics | Devil Dice Technical Reference">
+<meta name="twitter:description" content="Across the three retail discs and 47 executables, binary artifacts preserve direct forensic evidence of Shift&#39;s 1998 build hosts, Sony&#39;s cross-compiler...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Build provenance and disc media forensics","description":"Across the three retail discs and 47 executables, binary artifacts preserve direct forensic evidence of Shift's 1998 build hosts, Sony's cross-compiler...","url":"https://virtualonno.github.io/ddice/book/findings--build-provenance-and-media.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Investigations and findings"},{"@type":"ListItem","position":3,"name":"Build provenance and disc media forensics","item":"https://virtualonno.github.io/ddice/book/findings--build-provenance-and-media.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 22. Build provenance and disc media forensics</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 22</p>
+<h1 id="build-provenance-and-disc-media-forensics">Build provenance and disc media forensics</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;22.&quot;;">
+<p>Across the three retail discs and 47 executables, binary artifacts preserve direct forensic evidence of Shift&#39;s 1998 build hosts, Sony&#39;s cross-compiler flags, and the disc-capacity tradeoffs required for five European languages.</p>
+<h2 id="host-residue-and-compiler-provenance">Host residue and compiler provenance</h2>
+<h3 id="usa-main-retains-a-dos-environment-block-in-bitmap_font_tall">USA MAIN retains a DOS environment block in <code>bitmap_font_tall</code></h3>
+<p>The North America <code>MAIN.EXE</code> image carries Shift&#39;s DOS build-machine environment block and font-converter diagnostic strings inside the tail of <code>bitmap_font_tall</code>, starting at byte offset 18,858 (<code>DD_QUIRK_USA_DOS_ENV_BLOCK</code>). The captured bytes contain <code>PSYQ=</code>, <code>SN_PATH</code>, host include and library paths, converter tool names, and runtime error strings written by the bitmap extraction utility when generating the <code>unsigned short [1031][14]</code> table. Japan renders text from the PlayStation BIOS Kanji ROM and Europe links the smaller <code>bitmap_font_tall</code> table in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data_eu.c"><code>src/MAIN/font/font_data_eu.c</code></a>, so neither carries this DOS tail.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MAIN/font/font_data.c"><code>src/MAIN/font/font_data.c</code></a>, <code>bitmap_font_tall</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/config.h"><code>include/dd/config.h</code></a> <span class="evidence-scope">(usa &mdash; source, retail-media)</span>.</p>
+<h3 id="europe-boot-carries-the-north-america-ps-x-exe-territory-marker">Europe boot carries the North America PS-X EXE territory marker</h3>
+<p>The European boot executable <code>SCES_013.12</code> retains the North America territory identification string inside its <code>0x800</code>-byte <code>PS-X EXE</code> header even though its runtime startup calls <code>SetVideoMode(MODE_PAL)</code>, displays <code>TIM/WARNING.TIM</code>, and chains into <code>MAIN/LANGS.EXE</code>. The remaining 18 executables on the European disc carry the Europe territory header marker; no source claim is made about disc wobble license sectors.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/SLUS/main.c"><code>src/SLUS/main.c</code></a>, <code>docs/build-identities.md</code> <span class="evidence-scope">(europe &mdash; source, retail-media)</span>.</p>
+<h3 id="libtap-carries-news-os-compiler-provenance"><code>LIBTAP</code> carries NEWS-OS compiler provenance</h3>
+<p>The Multitap controller driver in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libtap/tap.c"><code>src/lib/libtap/tap.c</code></a> (<code>PS-X Control TAP Driver Ver 3.0</code>) belongs to a distinct compiler lineage from the GCC-built PsyQ 4.1 runtime libraries. Matching its exact object bytes across all 47 executables requires Sony NEWS-OS 4.2.1R <code>cc2.11</code> at <code>-O2 -G0</code> emitting ECOFF v1 rather than <code>CC1PSX</code> or GNU GCC 2.7.2, confirming its compiled C provenance rather than handwritten MIPS assembly.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/libtap/tap.c"><code>src/lib/libtap/tap.c</code></a>, <code>docs/building.md</code> <span class="evidence-scope">(usa, japan, europe &mdash; toolchain, source)</span>.</p>
+<h3 id="sony-runtime-loops-retain--mhard-float-code-generation">Sony runtime loops retain <code>-mhard-float</code> code generation</h3>
+<p>Although the PlayStation MIPS R3000A has no floating-point coprocessor, Sony built <code>LIBGPU</code>, <code>LIBSPU</code>, <code>LIBGS</code>, <code>LIBSND</code>, and selected <code>LIBCD</code> modules (<code>BIOS</code>, <code>ISO9660</code>, <code>TOC</code>, <code>SYS</code>) with <code>-mhard-float</code>. Under GCC 2.7.2, enabling hardware floating-point registers changes <code>loop.c</code>&#39;s invariant-hoisting register budget to 60 non-fixed registers, measurably altering integer loop register allocation and spill placement in purely integer runtime code. Game translation units under <code>src/MAIN/</code> and <code>src/DEMO/</code> do not use this flag.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <code>src/lib/</code>, <code>docs/building.md</code> <span class="evidence-scope">(usa, japan, europe &mdash; toolchain, source)</span>.</p>
+<h2 id="disc-mastering-and-media-budget">Disc mastering and media budget</h2>
+<h3 id="europe-preserves-sequential-executable-build-timestamps">Europe preserves sequential executable build timestamps</h3>
+<p>ISO9660 directory metadata on the European retail disc preserves a strict chronological mastering order for the boot and language chain: <code>SCES_013.12</code> precedes <code>MAIN/LANGS.EXE</code>, followed sequentially by <code>MAIN/UK.EXE</code>, <code>MAIN/FR.EXE</code>, <code>MAIN/DE.EXE</code>, <code>MAIN/IT.EXE</code>, and <code>MAIN/SP.EXE</code>. These timestamps record disc-mastering build order without making claims about individual source edit chronology.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <code>docs/build-identities.md</code> <span class="evidence-scope">(europe &mdash; retail-media)</span>.</p>
+<h3 id="europe-trims-three-cd-da-tracks-for-localized-movies">Europe trims three CD-DA tracks for localized movies</h3>
+<p>To fit ten localized <code>CHU</code> and <code>TECK1</code> MDEC movie streams into the European disc&#39;s Mode 2 sector budget, Red Book CD-DA Tracks 07, 11, and 12 are shorter on Europe than on Japan and North America by a combined 27,765,360 bytes. All other listed audio tracks keep identical lengths, and gameplay CD-DA track indices in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a> remain unchanged.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <code>docs/build-identities.md</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a> <span class="evidence-scope">(japan, usa, europe &mdash; retail-media)</span>.</p>
+<h3 id="japan-carries-two-unreferenced-die-textures">Japan carries two unreferenced die textures</h3>
+<p>The Japanese disc ships <code>DICE/N1.TIM</code> and <code>DICE/N2.TIM</code> in its ISO9660 tree, yet <code>load_dice()</code> in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a> enumerates only the active colored, white, ice, stone, and translucent die textures and never reads either file. Both textures were removed before the North America and Europe disc masters.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/cd.c"><code>src/shared/cd.c</code></a>, <code>load_dice()</code> <span class="evidence-scope">(japan &mdash; source, retail-media)</span>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="findings.html">&larr; 21. Preservation findings</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="findings--regional-divergence-and-pal-timing.html">23. Regional divergence and PAL timing &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

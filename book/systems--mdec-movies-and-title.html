@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDEC movie and title stream players | Devil Dice Technical Reference</title>
+<meta name="description" content="MOVIE1.EXE and TITLE1.EXE are Sony STR stream consumers: CD-XA sectors enter a 32-sector ring, VLC blocks alternate between two decode buffers, and MDEC...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/ddice/book/systems--mdec-movies-and-title.html">
+<meta property="og:url" content="https://virtualonno.github.io/ddice/book/systems--mdec-movies-and-title.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MDEC movie and title stream players | Devil Dice Technical Reference">
+<meta property="og:description" content="MOVIE1.EXE and TITLE1.EXE are Sony STR stream consumers: CD-XA sectors enter a 32-sector ring, VLC blocks alternate between two decode buffers, and MDEC...">
+<meta property="og:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MDEC movie and title stream players | Devil Dice Technical Reference">
+<meta name="twitter:description" content="MOVIE1.EXE and TITLE1.EXE are Sony STR stream consumers: CD-XA sectors enter a 32-sector ring, VLC blocks alternate between two decode buffers, and MDEC...">
+<meta name="twitter:image" content="https://virtualonno.github.io/ddice/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"MDEC movie and title stream players","description":"MOVIE1.EXE and TITLE1.EXE are Sony STR stream consumers: CD-XA sectors enter a 32-sector ring, VLC blocks alternate between two decode buffers, and MDEC...","url":"https://virtualonno.github.io/ddice/book/systems--mdec-movies-and-title.html","isPartOf":{"@type":"WebSite","name":"Devil Dice","url":"https://virtualonno.github.io/ddice/"},"image":"https://virtualonno.github.io/ddice/assets/social-preview.png","dateModified":"2027-01-01T20:08:58Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Devil Dice","item":"https://virtualonno.github.io/ddice/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"MDEC movie and title stream players","item":"https://virtualonno.github.io/ddice/book/systems--mdec-movies-and-title.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 9. MDEC movie and title stream players</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 9</p>
+<h1 id="mdec-movie-and-title-stream-players">MDEC movie and title stream players</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;9.&quot;;">
+<p><code>MOVIE1.EXE</code> and <code>TITLE1.EXE</code> are Sony STR stream consumers: CD-XA sectors enter a 32-sector ring, VLC blocks alternate between two decode buffers, and MDEC output alternates between two image buffers and two display rectangles. USA additionally links a 512-line interlaced THQ intro.</p>
+<h2 id="standard-ring">Standard ring</h2>
+<p><code>movie.c</code> and <code>title.c</code> define <code>RING_SIZE = 32</code>, <code>VLC_BUFF_SIZE = 640/2*256</code>, <code>PPW = 3/2</code>, <code>DCT_MODE = 3</code>, and <code>WAIT_TIME = 0x800000</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/movie.h#L11"><code>DECENV</code></a> holds the two <code>vlcbuf</code> pointers, two <code>imgbuf</code> pointers, two destination rectangles, the current IDs, slice geometry, and <code>isdone</code>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L244"><code>strSetDefDecEnv()</code></a> assigns <code>vlcbuf_front/back</code>, <code>imgbuf_front/back</code>, the two 240-line rectangles, and a 16-pixel strip width.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L263"><code>strInit()</code></a> resets MDEC, installs <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L272"><code>strCallback</code></a>, calls <code>StSetRing(Ring_Buff,32)</code>, starts <code>StSetStream(IS_RGB24,StartFrame,0xffffffff,0,0)</code>, and calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L353"><code>strKickCD()</code></a>. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L311"><code>strNext()</code></a> waits for <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/cd/c_009.c#L12"><code>StGetNext()</code></a>, checks <code>sector-&gt;frameCount &gt;= EndFrame</code>, updates stream width/height, and sets the current slice. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L296"><code>strNextVlc()</code></a> decodes one VLC block with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/press/vlc.s#L30"><code>DecDCTvlc()</code></a> into the inactive VLC buffer, frees the ring sector, and flips <code>vlcid</code>.</p>
+<p>Each frame calls <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/press/libpress.c#L166"><code>DecDCTin()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/press/libpress.c#L181"><code>DecDCTout()</code></a>, queues the next VLC block, waits in <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L338"><code>strSync()</code></a>, and then performs <code>VSync(4)</code>. The callback loads the completed strip with <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/gpu/sys.c#L219"><code>LoadImage()</code></a>, advances <code>dec.slice.x</code>, decodes the next strip into the alternate image buffer, and flips the rectangle after the row is complete. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L338"><code>strSync()</code></a> is a busy loop with <code>WAIT_TIME</code> timeout; on timeout it marks the frame done and advances the rectangle rather than hanging forever.</p>
+<h2 id="interlaced-intro-and-controls">Interlaced intro and controls</h2>
+<p>When <code>DD_HAS_THQ_512_INTRO</code> is active, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L371"><code>play_interlaced_movie()</code></a> uses <code>imgbuf_interlaced_front/back[16 * PPW * 512]</code>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L441"><code>strSetDefDecEnvInterlaced()</code></a>, and a 512-line display environment. The standard path uses the 240-line buffers. The US THQ stream is <code>\\STR\\THQ1.STR;1</code>; Japan and Europe do not use that USA-only path.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L170"><code>play_standard_movie()</code></a> skips on <code>DD_MOVIE_SKIP_PRESSED(end)</code>, which is Start-only for <code>DD_END_START</code> and Start plus the right d-pad buttons for other movie end markers when <code>DD_FACE_BUTTON_SKIP</code> is enabled. Left/right on the left stick request return codes 3/2, allowing the outer loop to retry or advance. The <code>CdControlB(CdlPause)</code> loop and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L353"><code>strKickCD()</code></a> <code>CdControl(CdlSetloc/Setmode)</code> loops retry until BIOS success.</p>
+<p><code>MOVIE_NO</code> selects attract content modulo four. Movie 0/2 choose the CHU/TECK stream according to parity; the title images preserve the same selector and regional language dispatch. <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/str_player.inc#L311"><code>strNext()</code></a> mutes CD-DA once the stream reaches <code>EndFrame</code> and sets <code>Rewind_Switch</code>; the caller tears down MDEC ring and CD before <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c#L11"><code>patch()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a>.</p>
+<h2 id="regional-chain">Regional chain</h2>
+<p>Europe reads the language word written by <code>LANGS.EXE</code> from <code>{960,256,16,1}</code> and selects the UK, FR, DE, IT, or SP stream. After Start, the movie image loads the matching <code>MAIN/{UK,FR,DE,IT,SP}.EXE</code>; if <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/lib/api/c81.s#L9"><code>LoadExec()</code></a> returns, the source-preserved switch fallthrough tries later languages. USA loads <code>MAIN.EXE</code> after the title; attract loads <code>DEMO1</code> through <code>DEMO4</code>.</p>
+<p>The movie player is a bounded CD-to-VLC-to-MDEC pipeline. Its differences are buffer height, skip controls, <code>MOVIE_NO</code>, language word, and the USA-only 512-line intro—not a different stream format.</p>
+<h2 id="sources">Sources</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Source</th><th>Symbols</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/MOVIE/movie.c"><code>src/MOVIE/movie.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/TITLE/title.c"><code>src/TITLE/title.c</code></a></td><td>stream loops and exec dispatch</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/movie.h"><code>include/dd/movie.h</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/movie.h#L11"><code>DECENV</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/timing.h"><code>include/dd/timing.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/include/dd/controls.h"><code>include/dd/controls.h</code></a></td><td>end frames and skip controls</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/ddice/blob/master/src/shared/patch.c"><code>src/shared/patch.c</code></a></td><td>transition hook</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--audio-and-cd-da.html">&larr; 8. Resident VAB sound effects and Red Book CD-DA</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--memory-card-and-saves.html">10. Memory Card driver and dual-copy save format &rarr;</a>
+</footer>
+</main>
+</body>
+</html>
